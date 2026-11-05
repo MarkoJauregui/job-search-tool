@@ -1,0 +1,8 @@
+packages:
+  - apps/*
+
+# pnpm blocks dependency install scripts unless they're listed here.
+# Prisma needs its script to download the engine that runs migrations.
+onlyBuiltDependencies:
+  - '@prisma/engines'
+  - prisma

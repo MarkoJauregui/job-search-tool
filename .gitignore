@@ -1,0 +1,13 @@
+node_modules/
+dist/
+coverage/
+*.tsbuildinfo
+.DS_Store
+
+# Local env files. Only the examples get committed.
+.env
+.env.*
+!.env.example
+
+# Prisma client, rebuilt by `prisma generate`
+apps/api/src/generated/
