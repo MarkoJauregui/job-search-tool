@@ -1,12 +1,12 @@
 import { Injectable } from '@nestjs/common';
-import { parseJobBoard, type AshbyJob } from './ashby.schema.js';
+import { parseJobBoard, type ParsedJobBoard } from './ashby.schema.js';
 
 // Public, no API key. Docs: developers.ashbyhq.com/docs/public-job-posting-api
 const ASHBY_API = 'https://api.ashbyhq.com/posting-api/job-board';
 
 @Injectable()
 export class AshbyClient {
-  async fetchJobs(slug: string): Promise<AshbyJob[]> {
+  async fetchBoard(slug: string): Promise<ParsedJobBoard> {
     const response = await fetch(`${ASHBY_API}/${encodeURIComponent(slug)}`, {
       headers: { 'User-Agent': 'job-search-tool (personal job search)' },
       // Don't hang the whole run on one slow board.

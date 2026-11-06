@@ -9,6 +9,9 @@ export interface BoardResult {
   jobs: number;
   created: number;
   updated: number;
+  // Jobs Ashby sent that failed validation and weren't saved. Each one is
+  // logged as a warning with the reason.
+  skipped: number;
   error?: string;
 }
 
@@ -35,7 +38,10 @@ export class AshbyIngestService {
 
   private async ingestBoard(board: AshbyBoard): Promise<BoardResult> {
     try {
-      const jobs = await this.client.fetchJobs(board.slug);
+      const { jobs, skipped } = await this.client.fetchBoard(board.slug);
+      for (const reason of skipped) {
+        this.logger.warn(`${board.company}: skipped ${reason}`);
+      }
       const postings = mapAshbyJobs(board, jobs);
       const { created, updated } = await this.postings.upsertMany(postings);
       return {
@@ -43,6 +49,7 @@ export class AshbyIngestService {
         jobs: postings.length,
         created,
         updated,
+        skipped: skipped.length,
       };
     } catch (error) {
       // One broken board shouldn't stop the rest. It shows up in the results.
@@ -53,6 +60,7 @@ export class AshbyIngestService {
         jobs: 0,
         created: 0,
         updated: 0,
+        skipped: 0,
         error: message,
       };
     }

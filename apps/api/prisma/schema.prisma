@@ -11,16 +11,22 @@ datasource db {
 // camelCase in TypeScript, snake_case in the database, so raw SQL
 // doesn't need quoted identifiers like "JobPosting"."externalId".
 model JobPosting {
-  id          Int       @id @default(autoincrement())
-  source      String
-  externalId  String    @map("external_id")
-  company     String
-  title       String
-  location    String?
-  url         String
-  description String?
-  postedAt    DateTime? @map("posted_at") @db.Timestamptz(3)
-  createdAt   DateTime  @default(now()) @map("created_at") @db.Timestamptz(3)
+  id            Int       @id @default(autoincrement())
+  source        String
+  externalId    String    @map("external_id")
+  company       String
+  title         String
+  // The primary location, for display.
+  location      String?
+  // Every location the source lists, primary first. Filter on this one:
+  // many jobs list extra countries that aren't in `location`.
+  locations     String[]  @default([])
+  // As the source sends it (Ashby: Remote, Hybrid, OnSite). Not normalized yet.
+  workplaceType String?   @map("workplace_type")
+  url           String
+  description   String?
+  postedAt      DateTime? @map("posted_at") @db.Timestamptz(3)
+  createdAt     DateTime  @default(now()) @map("created_at") @db.Timestamptz(3)
 
   // Dedupe: the same posting from the same source can only exist once.
   @@unique([source, externalId])

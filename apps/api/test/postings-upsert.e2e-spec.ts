@@ -15,6 +15,8 @@ function posting(overrides: Partial<PostingInput> = {}): PostingInput {
     company: 'Supabase',
     title: 'Full-Stack Engineer',
     location: 'Remote',
+    locations: ['Remote'],
+    workplaceType: 'Remote',
     url: 'https://jobs.ashbyhq.com/supabase/job-1',
     description: 'Build things with Postgres.',
     postedAt: new Date('2026-07-31T18:56:39.246Z'),
@@ -64,17 +66,26 @@ describe('PostingsService.upsertMany', () => {
     expect(await prisma.jobPosting.count()).toBe(1);
   });
 
+  // The upsert's `update` lists its columns by hand, so this checks each new
+  // column actually gets updated on a rerun.
   it('updates changed fields but keeps the id and createdAt', async () => {
     await postings.upsertMany([posting({ title: 'Engineer' })]);
     const before = await prisma.jobPosting.findFirstOrThrow();
 
     await postings.upsertMany([
-      posting({ title: 'Senior Engineer', location: null }),
+      posting({
+        title: 'Senior Engineer',
+        location: null,
+        locations: ['Chile', 'Argentina'],
+        workplaceType: 'Hybrid',
+      }),
     ]);
     const after = await prisma.jobPosting.findFirstOrThrow();
 
     expect(after.title).toBe('Senior Engineer');
     expect(after.location).toBeNull();
+    expect(after.locations).toEqual(['Chile', 'Argentina']);
+    expect(after.workplaceType).toBe('Hybrid');
     expect(after.id).toBe(before.id);
     expect(after.createdAt).toEqual(before.createdAt);
   });

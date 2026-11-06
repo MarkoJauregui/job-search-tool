@@ -64,6 +64,8 @@ export class PostingsService {
             company: posting.company,
             title: posting.title,
             location: posting.location,
+            locations: posting.locations,
+            workplaceType: posting.workplaceType,
             url: posting.url,
             description: posting.description,
             postedAt: posting.postedAt,
