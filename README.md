@@ -2,7 +2,7 @@
 
 Pulls job postings from public sources, has Claude score each one against my profile, and tracks my applications in one place.
 
-Right now it's only the backend skeleton: a Nest.js API, Postgres and one table.
+Right now it's a Nest.js API with Postgres that can pull postings from Ashby job boards.
 
 ```
 apps/api             Nest.js API + Prisma
@@ -47,13 +47,24 @@ curl localhost:3001/health
 curl localhost:3001/postings
 ```
 
-## See a real row
+## Pull jobs from Ashby
 
-The table starts empty. To add a test row:
+Fetches every company in `apps/api/src/ingest/ashby/ashby-boards.ts` and prints how many postings came in per company:
 
 ```bash
-docker compose exec postgres psql -U jobsearch -d jobsearch -c "INSERT INTO job_postings (source, external_id, company, title, url) VALUES ('manual', 'test-1', 'Acme', 'Full-Stack Engineer', 'https://example.com/jobs/1');"
+pnpm ingest:ashby
 ```
+
+Safe to run again: postings already in the database get updated, not duplicated. It exits with an error if any board failed.
+
+## Tests
+
+```bash
+pnpm --filter api test
+pnpm --filter api test:e2e
+```
+
+The e2e tests need Postgres running. They use a separate `jobsearch_test` database, created on the first run and wiped between tests, so your real data is never touched.
 
 ## Change the schema
 

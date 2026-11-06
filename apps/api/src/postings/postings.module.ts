@@ -7,5 +7,7 @@ import { PostingsService } from './postings.service.js';
   imports: [PrismaModule],
   controllers: [PostingsController],
   providers: [PostingsService],
+  // The ingest module saves postings through this service.
+  exports: [PostingsService],
 })
 export class PostingsModule {}

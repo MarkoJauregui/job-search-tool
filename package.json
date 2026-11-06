@@ -9,6 +9,7 @@
     "db:up": "docker compose up -d --wait",
     "db:down": "docker compose down",
     "db:migrate": "pnpm --filter api db:migrate",
-    "dev": "pnpm --filter api start:dev"
+    "dev": "pnpm --filter api start:dev",
+    "ingest:ashby": "pnpm --filter api ingest:ashby"
   }
 }

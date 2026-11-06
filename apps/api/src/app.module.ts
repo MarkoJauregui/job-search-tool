@@ -1,6 +1,7 @@
 import { Module } from '@nestjs/common';
 import { ConfigModule } from '@nestjs/config';
 import { HealthModule } from './health/health.module.js';
+import { IngestModule } from './ingest/ingest.module.js';
 import { PostingsModule } from './postings/postings.module.js';
 
 @Module({
@@ -9,6 +10,7 @@ import { PostingsModule } from './postings/postings.module.js';
     ConfigModule.forRoot({ isGlobal: true }),
     HealthModule,
     PostingsModule,
+    IngestModule,
   ],
 })
 export class AppModule {}
