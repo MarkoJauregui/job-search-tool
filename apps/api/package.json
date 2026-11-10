@@ -12,6 +12,7 @@
     "db:migrate": "prisma migrate dev && prisma generate",
     "format": "prettier --write \"src/**/*.ts\" \"test/**/*.ts\"",
     "ingest:ashby": "nest start --entryFile ingest/run-ashby",
+    "score": "nest start --entryFile scoring/run-score --",
     "start": "nest start",
     "start:dev": "nest start --watch",
     "start:debug": "nest start --debug --watch",
@@ -24,6 +25,7 @@
     "test:e2e": "vitest run --config ./vitest.config.e2e.ts"
   },
   "dependencies": {
+    "@anthropic-ai/sdk": "1.6.0",
     "@nestjs/common": "^12.0.1",
     "@nestjs/config": "^12.1.0",
     "@nestjs/core": "^12.0.1",

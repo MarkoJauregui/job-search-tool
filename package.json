@@ -10,6 +10,7 @@
     "db:down": "docker compose down",
     "db:migrate": "pnpm --filter api db:migrate",
     "dev": "pnpm --filter api start:dev",
-    "ingest:ashby": "pnpm --filter api ingest:ashby"
+    "ingest:ashby": "pnpm --filter api ingest:ashby",
+    "score": "pnpm --filter api score"
   }
 }

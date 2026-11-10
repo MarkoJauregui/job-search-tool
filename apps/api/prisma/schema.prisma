@@ -11,24 +11,55 @@ datasource db {
 // camelCase in TypeScript, snake_case in the database, so raw SQL
 // doesn't need quoted identifiers like "JobPosting"."externalId".
 model JobPosting {
-  id            Int       @id @default(autoincrement())
+  id            Int        @id @default(autoincrement())
   source        String
-  externalId    String    @map("external_id")
+  externalId    String     @map("external_id")
   company       String
   title         String
   // The primary location, for display.
   location      String?
   // Every location the source lists, primary first. Filter on this one:
   // many jobs list extra countries that aren't in `location`.
-  locations     String[]  @default([])
+  locations     String[]   @default([])
   // As the source sends it (Ashby: Remote, Hybrid, OnSite). Not normalized yet.
-  workplaceType String?   @map("workplace_type")
+  workplaceType String?    @map("workplace_type")
   url           String
   description   String?
-  postedAt      DateTime? @map("posted_at") @db.Timestamptz(3)
-  createdAt     DateTime  @default(now()) @map("created_at") @db.Timestamptz(3)
+  postedAt      DateTime?  @map("posted_at") @db.Timestamptz(3)
+  createdAt     DateTime   @default(now()) @map("created_at") @db.Timestamptz(3)
+  scores        JobScore[]
 
   // Dedupe: the same posting from the same source can only exist once.
   @@unique([source, externalId])
   @@map("job_postings")
+}
+
+// One Claude score for one posting. Kept per prompt version, so changing the
+// prompt or profile and rescoring adds rows instead of overwriting old ones.
+model JobScore {
+  id               Int        @id @default(autoincrement())
+  jobPostingId     Int        @map("job_posting_id")
+  jobPosting       JobPosting @relation(fields: [jobPostingId], references: [id], onDelete: Cascade)
+  promptVersion    String     @map("prompt_version")
+  // The model that actually wrote the score. Usually the configured one, but
+  // a refusal fallback can hand the request to another model.
+  model            String
+  score            Int
+  // good | stretch | too_senior | too_junior | unclear. Checked by zod, not
+  // a database enum, so adding a value later doesn't need a migration.
+  seniorityFit     String     @map("seniority_fit")
+  reasons          String[]
+  gaps             String[]
+  frameworks       String[]
+  // Token usage for this one call, for cost tracking.
+  inputTokens      Int        @map("input_tokens")
+  outputTokens     Int        @map("output_tokens")
+  cacheReadTokens  Int        @map("cache_read_tokens")
+  cacheWriteTokens Int        @map("cache_write_tokens")
+  createdAt        DateTime   @default(now()) @map("created_at") @db.Timestamptz(3)
+
+  // A posting is scored once per prompt version. `pnpm score` skips postings
+  // that already have a row for the current version.
+  @@unique([jobPostingId, promptVersion])
+  @@map("job_scores")
 }

@@ -57,6 +57,18 @@ pnpm ingest:ashby
 
 Safe to run again: postings already in the database get updated, not duplicated. It exits with an error if any board failed.
 
+## Score postings with Claude
+
+Needs `ANTHROPIC_API_KEY` in `apps/api/.env`. Postings first go through a cheap title and location filter (`apps/api/src/scoring/prefilter-rules.ts`). The ones that pass are scored against `apps/api/src/scoring/profile.md`, newest first, and saved to `job_scores`:
+
+```bash
+pnpm score --dry-run   # what would be scored, no Claude calls
+pnpm score --limit 3   # score at most 3
+pnpm score             # score up to 30, the cap per run
+```
+
+It prints the tokens used, an estimated cost, and the top 10. Postings already scored with the current `PROMPT_VERSION` (in `scoring-config.ts`) are skipped, so a rerun only scores new ones. Changed the profile or the prompt? Bump `PROMPT_VERSION` to rescore.
+
 ## Tests
 
 ```bash
