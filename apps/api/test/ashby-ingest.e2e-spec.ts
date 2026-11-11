@@ -2,43 +2,9 @@ import { Test, TestingModule } from '@nestjs/testing';
 import { AppModule } from '../src/app.module.js';
 import { AshbyIngestService } from '../src/ingest/ashby/ashby-ingest.service.js';
 import { AshbyClient } from '../src/ingest/ashby/ashby.client.js';
-import type {
-  AshbyJob,
-  ParsedJobBoard,
-} from '../src/ingest/ashby/ashby.schema.js';
 import { PrismaService } from '../src/prisma/prisma.service.js';
+import { ashbyJob as job, FakeAshbyClient } from './ingest-fakes.js';
 import { clearPostings } from './test-db.js';
-
-function job(id: string): AshbyJob {
-  return {
-    id,
-    title: `Engineer ${id}`,
-    location: 'Remote',
-    jobUrl: `https://jobs.ashbyhq.com/acme/${id}`,
-    descriptionPlain: 'Build things.',
-    publishedAt: '2026-07-31T18:56:39.246+00:00',
-    isListed: true,
-  };
-}
-
-// Stands in for the network only. Mapping and saving stay real.
-// `implements` makes tsc flag this fake if the real client's method changes.
-// useValue() accepts anything, so nothing else would.
-class FakeAshbyClient implements Pick<AshbyClient, 'fetchBoard'> {
-  boards: Record<string, AshbyJob[] | ParsedJobBoard | Error> = {};
-
-  fetchBoard(slug: string): Promise<ParsedJobBoard> {
-    const result = this.boards[slug];
-    if (result === undefined) {
-      return Promise.reject(new Error(`Test didn't set up board "${slug}"`));
-    }
-    if (result instanceof Error) return Promise.reject(result);
-    // A plain list of jobs is shorthand for a board with nothing skipped.
-    return Promise.resolve(
-      Array.isArray(result) ? { jobs: result, skipped: [] } : result,
-    );
-  }
-}
 
 describe('AshbyIngestService', () => {
   const fakeClient = new FakeAshbyClient();
@@ -66,7 +32,7 @@ describe('AshbyIngestService', () => {
     await clearPostings(prisma);
   });
 
-  it('saves postings from every board and reports counts per company', async () => {
+  it('saves postings from every board and reports counts per board', async () => {
     fakeClient.boards = { acme: [job('a'), job('b')], globex: [job('c')] };
 
     const results = await ingest.ingestAll([
@@ -75,8 +41,22 @@ describe('AshbyIngestService', () => {
     ]);
 
     expect(results).toEqual([
-      { company: 'Acme', jobs: 2, created: 2, updated: 0, skipped: 0 },
-      { company: 'Globex', jobs: 1, created: 1, updated: 0, skipped: 0 },
+      {
+        source: 'ashby',
+        board: 'Acme',
+        jobs: 2,
+        created: 2,
+        updated: 0,
+        skipped: 0,
+      },
+      {
+        source: 'ashby',
+        board: 'Globex',
+        jobs: 1,
+        created: 1,
+        updated: 0,
+        skipped: 0,
+      },
     ]);
     expect(await prisma.jobPosting.count({ where: { company: 'Acme' } })).toBe(
       2,
@@ -99,14 +79,22 @@ describe('AshbyIngestService', () => {
 
     expect(results).toEqual([
       {
-        company: 'Broken',
+        source: 'ashby',
+        board: 'Broken',
         jobs: 0,
         created: 0,
         updated: 0,
         skipped: 0,
         error: 'Ashby board "broken" returned HTTP 404',
       },
-      { company: 'Acme', jobs: 1, created: 1, updated: 0, skipped: 0 },
+      {
+        source: 'ashby',
+        board: 'Acme',
+        jobs: 1,
+        created: 1,
+        updated: 0,
+        skipped: 0,
+      },
     ]);
     expect(await prisma.jobPosting.count()).toBe(1);
   });
@@ -122,7 +110,14 @@ describe('AshbyIngestService', () => {
     const results = await ingest.ingestAll([{ company: 'Acme', slug: 'acme' }]);
 
     expect(results).toEqual([
-      { company: 'Acme', jobs: 1, created: 1, updated: 0, skipped: 1 },
+      {
+        source: 'ashby',
+        board: 'Acme',
+        jobs: 1,
+        created: 1,
+        updated: 0,
+        skipped: 1,
+      },
     ]);
     expect(await prisma.jobPosting.count()).toBe(1);
   });

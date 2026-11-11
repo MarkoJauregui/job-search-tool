@@ -21,7 +21,8 @@ model JobPosting {
   // Every location the source lists, primary first. Filter on this one:
   // many jobs list extra countries that aren't in `location`.
   locations     String[]   @default([])
-  // As the source sends it (Ashby: Remote, Hybrid, OnSite). Not normalized yet.
+  // Remote, Hybrid or OnSite. Ashby sends exactly these. The Get on Board
+  // mapper translates its own values into them.
   workplaceType String?    @map("workplace_type")
   // The level the source gives the job, when it has such a field. Get on
   // Board: no_experience, junior, semi_senior, senior or expert. Ashby has no

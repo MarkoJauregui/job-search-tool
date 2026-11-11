@@ -1,19 +1,9 @@
 import { Injectable, Logger } from '@nestjs/common';
 import { PostingsService } from '../../postings/postings.service.js';
+import { failedResult, type IngestResult } from '../ingest-result.js';
 import { ASHBY_BOARDS, type AshbyBoard } from './ashby-boards.js';
 import { AshbyClient } from './ashby.client.js';
-import { mapAshbyJobs } from './ashby.mapper.js';
-
-export interface BoardResult {
-  company: string;
-  jobs: number;
-  created: number;
-  updated: number;
-  // Jobs Ashby sent that failed validation and weren't saved. Each one is
-  // logged as a warning with the reason.
-  skipped: number;
-  error?: string;
-}
+import { ASHBY_SOURCE, mapAshbyJobs } from './ashby.mapper.js';
 
 @Injectable()
 export class AshbyIngestService {
@@ -26,8 +16,8 @@ export class AshbyIngestService {
 
   async ingestAll(
     boards: readonly AshbyBoard[] = ASHBY_BOARDS,
-  ): Promise<BoardResult[]> {
-    const results: BoardResult[] = [];
+  ): Promise<IngestResult[]> {
+    const results: IngestResult[] = [];
     // One board at a time. It's a handful of requests, so no need to hit
     // Ashby in parallel.
     for (const board of boards) {
@@ -36,7 +26,7 @@ export class AshbyIngestService {
     return results;
   }
 
-  private async ingestBoard(board: AshbyBoard): Promise<BoardResult> {
+  private async ingestBoard(board: AshbyBoard): Promise<IngestResult> {
     try {
       const { jobs, skipped } = await this.client.fetchBoard(board.slug);
       for (const reason of skipped) {
@@ -45,7 +35,8 @@ export class AshbyIngestService {
       const postings = mapAshbyJobs(board, jobs);
       const { created, updated } = await this.postings.upsertMany(postings);
       return {
-        company: board.company,
+        source: ASHBY_SOURCE,
+        board: board.company,
         jobs: postings.length,
         created,
         updated,
@@ -53,16 +44,9 @@ export class AshbyIngestService {
       };
     } catch (error) {
       // One broken board shouldn't stop the rest. It shows up in the results.
-      const message = error instanceof Error ? error.message : String(error);
-      this.logger.error(`${board.company}: ${message}`);
-      return {
-        company: board.company,
-        jobs: 0,
-        created: 0,
-        updated: 0,
-        skipped: 0,
-        error: message,
-      };
+      const result = failedResult(ASHBY_SOURCE, board.company, error);
+      this.logger.error(`${board.company}: ${result.error}`);
+      return result;
     }
   }
 }

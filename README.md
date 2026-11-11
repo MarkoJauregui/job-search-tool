@@ -2,7 +2,7 @@
 
 Pulls job postings from public sources, has Claude score each one against my profile, and tracks my applications in one place.
 
-Right now it's a Nest.js API with Postgres that can pull postings from Ashby job boards.
+Right now it's a Nest.js API with Postgres that pulls postings from Ashby job boards and Get on Board, and scores them with Claude.
 
 ```
 apps/api             Nest.js API + Prisma
@@ -47,15 +47,26 @@ curl localhost:3001/health
 curl localhost:3001/postings
 ```
 
-## Pull jobs from Ashby
+## Pull jobs
 
-Fetches every company in `apps/api/src/ingest/ashby/ashby-boards.ts` and prints how many postings came in per company:
+Every source at once:
 
 ```bash
-pnpm ingest:ashby
+pnpm ingest
 ```
 
-Safe to run again: postings already in the database get updated, not duplicated. It exits with an error if any board failed.
+It prints one row per board with how many postings came in. Safe to run again: postings already in the database get updated, not duplicated. If one board or one whole source fails, the others still run, the failed row shows the error, and the command exits with an error.
+
+One source at a time:
+
+```bash
+pnpm ingest:ashby        # the companies in apps/api/src/ingest/ashby/ashby-boards.ts
+pnpm ingest:getonboard   # the categories in apps/api/src/ingest/getonboard/getonboard-categories.ts
+```
+
+**Ashby** is one request per company board. Every listed job is saved.
+
+**Get on Board** ([getonbrd.com](https://www.getonbrd.com), tech jobs in Latin America) is fetched through its [public API](https://www.getonbrd.com/api-doc.html), which is open to anyone and needs no key. Only remote jobs and jobs based in Argentina are saved. Most of the board is hybrid work in Santiago. The posting text is HTML there and is stored as plain text, with the job's seniority and salary (USD per month, when the company shares it) on the first lines. The seniority level also goes in its own column, which the scoring filter reads.
 
 ## Score postings with Claude
 

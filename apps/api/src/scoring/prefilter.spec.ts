@@ -18,6 +18,20 @@ describe('passesTitleFilter', () => {
     expect(passesTitleFilter(title)).toBe(true);
   });
 
+  // Real Get on Board titles: Spanish, or cut off by the API.
+  it.each([
+    'Desarrollador/a Frontend',
+    'Desarrollador Back-end Java / Quarkus / Kafka',
+    'WordPress Content Publishing Specialist / Junior Front-end D',
+    'Forward Deployed Engineer',
+  ])('keeps %s (role word alone)', (title) => {
+    expect(passesTitleFilter(title)).toBe(true);
+  });
+
+  it('still drops a senior title that has a role word', () => {
+    expect(passesTitleFilter('Senior Backend Developer')).toBe(false);
+  });
+
   it.each([
     'Account Executive',
     'Developer Relations Engineer',

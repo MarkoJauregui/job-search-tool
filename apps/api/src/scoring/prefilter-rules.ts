@@ -48,7 +48,23 @@ const CAREER_OPS_TITLE_NEGATIVE = [
 // and these titles say otherwise. Claude still judges seniority for the rest.
 const SENIORITY_NEGATIVE = ['word:Senior', 'word:Sr', 'word:Lead'];
 
-export const TITLE_POSITIVE: readonly string[] = CAREER_OPS_TITLE_POSITIVE;
+// Not in career-ops. Get on Board titles are often in Spanish ("Desarrollador/a
+// Frontend") or cut off ("Junior Front-end D"), so these match the role word
+// alone. That lets in some roles outside the stack, like "Golang Back-end
+// Developer". Claude scores those low, and the seniority column has already
+// dropped the senior ones, so the extra cost is small.
+const TITLE_POSITIVE_EXTRA = [
+  'Frontend',
+  'Front-end',
+  'Backend',
+  'Back-end',
+  'Forward Deployed',
+];
+
+export const TITLE_POSITIVE: readonly string[] = [
+  ...CAREER_OPS_TITLE_POSITIVE,
+  ...TITLE_POSITIVE_EXTRA,
+];
 export const TITLE_NEGATIVE: readonly string[] = [
   ...CAREER_OPS_TITLE_NEGATIVE,
   ...SENIORITY_NEGATIVE,

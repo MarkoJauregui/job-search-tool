@@ -1,4 +1,5 @@
 import { z } from 'zod';
+import { describeSkippedJob } from '../skipped-job.js';
 
 // Only the fields we use. Zod drops the rest, so a field we ignore can change
 // shape (the live API sends null where the docs promise booleans) without
@@ -49,7 +50,7 @@ export function parseJobBoard(body: unknown): ParsedJobBoard {
     if (result.success) {
       jobs.push(result.data);
     } else {
-      skipped.push(`${jobLabel(rawJob, index)}: ${formatIssues(result.error)}`);
+      skipped.push(describeSkippedJob(rawJob, index, result.error));
     }
   });
 
@@ -60,22 +61,4 @@ export function parseJobBoard(body: unknown): ParsedJobBoard {
   }
 
   return { jobs, skipped };
-}
-
-function jobLabel(rawJob: unknown, index: number): string {
-  if (
-    typeof rawJob === 'object' &&
-    rawJob !== null &&
-    'id' in rawJob &&
-    typeof rawJob.id === 'string'
-  ) {
-    return `job ${rawJob.id}`;
-  }
-  return `job #${index}`;
-}
-
-function formatIssues(error: z.ZodError): string {
-  return error.issues
-    .map((issue) => `${issue.path.map(String).join('.')}: ${issue.message}`)
-    .join('; ');
 }
