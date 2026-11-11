@@ -5,8 +5,22 @@ import { PrismaService } from '../prisma/prisma.service.js';
 // Hard cap until the list gets real pagination and filters.
 const MAX_POSTINGS = 100;
 
-// What a fetcher hands over: every column except the ones the database fills in.
-export type PostingInput = Omit<JobPosting, 'id' | 'createdAt'>;
+// What a fetcher hands over: the columns that come from the source. Named one
+// by one (Pick, not Omit), so a column added to JobPosting later doesn't
+// become required in every fetcher.
+export type PostingInput = Pick<
+  JobPosting,
+  | 'source'
+  | 'externalId'
+  | 'company'
+  | 'title'
+  | 'location'
+  | 'locations'
+  | 'workplaceType'
+  | 'url'
+  | 'description'
+  | 'postedAt'
+>;
 
 export interface UpsertResult {
   created: number;
