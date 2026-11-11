@@ -23,6 +23,10 @@ model JobPosting {
   locations     String[]   @default([])
   // As the source sends it (Ashby: Remote, Hybrid, OnSite). Not normalized yet.
   workplaceType String?    @map("workplace_type")
+  // The level the source gives the job, when it has such a field. Get on
+  // Board: no_experience, junior, semi_senior, senior or expert. Ashby has no
+  // field for it, so it stays empty there.
+  seniority     String?
   url           String
   description   String?
   postedAt      DateTime?  @map("posted_at") @db.Timestamptz(3)

@@ -17,6 +17,7 @@ export type PostingInput = Pick<
   | 'location'
   | 'locations'
   | 'workplaceType'
+  | 'seniority'
   | 'url'
   | 'description'
   | 'postedAt'
@@ -80,6 +81,7 @@ export class PostingsService {
             location: posting.location,
             locations: posting.locations,
             workplaceType: posting.workplaceType,
+            seniority: posting.seniority,
             url: posting.url,
             description: posting.description,
             postedAt: posting.postedAt,

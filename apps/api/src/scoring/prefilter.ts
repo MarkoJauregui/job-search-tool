@@ -2,6 +2,7 @@ import type { JobPosting } from '../generated/prisma/client.js';
 import {
   HOME_KEYWORDS,
   REMOTE_REGION_KEYWORDS,
+  SENIORITY_NEGATIVE_LEVELS,
   TITLE_NEGATIVE,
   TITLE_POSITIVE,
 } from './prefilter-rules.js';
@@ -11,7 +12,7 @@ import {
 
 export type PrefilterFields = Pick<
   JobPosting,
-  'title' | 'locations' | 'workplaceType'
+  'title' | 'locations' | 'workplaceType' | 'seniority'
 >;
 export type LocationFields = Pick<JobPosting, 'locations' | 'workplaceType'>;
 
@@ -52,9 +53,18 @@ const hasPositiveTitle = matchesAny(TITLE_POSITIVE);
 const hasNegativeTitle = matchesAny(TITLE_NEGATIVE);
 const isRemoteRegion = matchesAny(REMOTE_REGION_KEYWORDS);
 const isHome = matchesAny(HOME_KEYWORDS);
+const tooSeniorLevels = new Set(SENIORITY_NEGATIVE_LEVELS);
 
 export function passesTitleFilter(title: string): boolean {
   return hasPositiveTitle(title) && !hasNegativeTitle(title);
+}
+
+// The level the source itself gives the job. Exact match, not a keyword:
+// "senior" must not catch "semi_senior". No level, or one we've never seen,
+// passes, and Claude judges it.
+export function passesSeniorityFilter(seniority: string | null): boolean {
+  if (seniority === null) return true;
+  return !tooSeniorLevels.has(seniority.trim().toLowerCase());
 }
 
 export function passesLocationFilter({
@@ -74,5 +84,9 @@ export function passesLocationFilter({
 }
 
 export function passesPrefilter(posting: PrefilterFields): boolean {
-  return passesTitleFilter(posting.title) && passesLocationFilter(posting);
+  return (
+    passesTitleFilter(posting.title) &&
+    passesSeniorityFilter(posting.seniority) &&
+    passesLocationFilter(posting)
+  );
 }

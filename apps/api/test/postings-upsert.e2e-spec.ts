@@ -17,6 +17,7 @@ function posting(overrides: Partial<PostingInput> = {}): PostingInput {
     location: 'Remote',
     locations: ['Remote'],
     workplaceType: 'Remote',
+    seniority: null,
     url: 'https://jobs.ashbyhq.com/supabase/job-1',
     description: 'Build things with Postgres.',
     postedAt: new Date('2026-07-31T18:56:39.246Z'),
@@ -78,6 +79,7 @@ describe('PostingsService.upsertMany', () => {
         location: null,
         locations: ['Chile', 'Argentina'],
         workplaceType: 'Hybrid',
+        seniority: 'senior',
       }),
     ]);
     const after = await prisma.jobPosting.findFirstOrThrow();
@@ -86,6 +88,7 @@ describe('PostingsService.upsertMany', () => {
     expect(after.location).toBeNull();
     expect(after.locations).toEqual(['Chile', 'Argentina']);
     expect(after.workplaceType).toBe('Hybrid');
+    expect(after.seniority).toBe('senior');
     expect(after.id).toBe(before.id);
     expect(after.createdAt).toEqual(before.createdAt);
   });

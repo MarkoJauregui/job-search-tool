@@ -54,6 +54,15 @@ export const TITLE_NEGATIVE: readonly string[] = [
   ...SENIORITY_NEGATIVE,
 ];
 
+// Levels that are out of range, as stored in JobPosting.seniority. Only Get on
+// Board fills that column so far: no_experience, junior, semi_senior, senior
+// or expert. Its titles often leave the level out, so the title rules above
+// don't catch these. "semi_senior" is mid-level and stays in.
+export const SENIORITY_NEGATIVE_LEVELS: readonly string[] = [
+  'senior',
+  'expert',
+];
+
 // A location matching one of these means remote work from Argentina may be
 // allowed. Based on career-ops `location_filter.allow`, minus its bare
 // "Remote", which also matches "Remote - US". A bare "Remote" is handled in

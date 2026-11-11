@@ -1,4 +1,9 @@
-import { passesLocationFilter, passesTitleFilter } from './prefilter.js';
+import {
+  passesLocationFilter,
+  passesPrefilter,
+  passesSeniorityFilter,
+  passesTitleFilter,
+} from './prefilter.js';
 
 describe('passesTitleFilter', () => {
   it.each([
@@ -48,6 +53,61 @@ describe('passesTitleFilter', () => {
   it('ignores case', () => {
     expect(passesTitleFilter('FULL STACK DEVELOPER')).toBe(true);
     expect(passesTitleFilter('senior full stack developer')).toBe(false);
+  });
+});
+
+describe('passesSeniorityFilter', () => {
+  it.each(['senior', 'expert'])(
+    'drops a posting its source labels %s',
+    (level) => {
+      expect(passesSeniorityFilter(level)).toBe(false);
+    },
+  );
+
+  it.each(['no_experience', 'junior', 'semi_senior'])(
+    'keeps a posting its source labels %s',
+    (level) => {
+      expect(passesSeniorityFilter(level)).toBe(true);
+    },
+  );
+
+  // Ashby has no seniority field. Those postings are judged by title, then
+  // by Claude.
+  it('keeps a posting with no level', () => {
+    expect(passesSeniorityFilter(null)).toBe(true);
+  });
+
+  it('keeps a level it has never seen, so a new value is not dropped unseen', () => {
+    expect(passesSeniorityFilter('associate')).toBe(true);
+  });
+
+  it('ignores case and spaces around the level', () => {
+    expect(passesSeniorityFilter(' Senior ')).toBe(false);
+  });
+});
+
+describe('passesPrefilter', () => {
+  const posting = {
+    title: 'Full-Stack Developer',
+    locations: ['Remote'],
+    workplaceType: 'Remote',
+    seniority: 'semi_senior',
+  };
+
+  it('keeps a posting that passes the title, seniority and location checks', () => {
+    expect(passesPrefilter(posting)).toBe(true);
+  });
+
+  // Real case: Get on Board titles often leave the level out.
+  it('drops a senior posting even when its title does not say so', () => {
+    expect(passesPrefilter({ ...posting, seniority: 'senior' })).toBe(false);
+  });
+
+  it('drops a posting that fails the title or the location check', () => {
+    expect(passesPrefilter({ ...posting, title: 'Account Executive' })).toBe(
+      false,
+    );
+    expect(passesPrefilter({ ...posting, locations: ['Chile'] })).toBe(false);
   });
 });
 

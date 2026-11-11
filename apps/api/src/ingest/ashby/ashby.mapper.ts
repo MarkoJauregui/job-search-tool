@@ -21,6 +21,8 @@ export function mapAshbyJobs(
         location: textOrNull(job.location),
         locations: allLocations(job),
         workplaceType: textOrNull(job.workplaceType),
+        // Ashby has no field for it. The level is only in the title.
+        seniority: null,
         url: job.jobUrl,
         // Plain text, not HTML: fewer tokens for Claude and nothing to sanitize.
         description: textOrNull(job.descriptionPlain),

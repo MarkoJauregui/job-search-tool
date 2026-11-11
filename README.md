@@ -59,7 +59,7 @@ Safe to run again: postings already in the database get updated, not duplicated.
 
 ## Score postings with Claude
 
-Needs `ANTHROPIC_API_KEY` in `apps/api/.env`. Postings first go through a cheap title and location filter (`apps/api/src/scoring/prefilter-rules.ts`). The ones that pass are scored against `apps/api/src/scoring/profile.md`, newest first, and saved to `job_scores`:
+Needs `ANTHROPIC_API_KEY` in `apps/api/.env`. Postings first go through a cheap filter on title, seniority and location (`apps/api/src/scoring/prefilter-rules.ts`). Seniority is the level the source gives the job. Only Get on Board has one, and `senior` and `expert` are dropped. The ones that pass are scored against `apps/api/src/scoring/profile.md`, newest first, and saved to `job_scores`:
 
 ```bash
 pnpm score --dry-run   # what would be scored, no Claude calls

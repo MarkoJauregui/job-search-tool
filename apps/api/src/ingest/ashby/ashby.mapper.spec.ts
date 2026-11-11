@@ -30,6 +30,7 @@ describe('mapAshbyJobs', () => {
         location: 'Remote, Global',
         locations: ['Remote, Global'],
         workplaceType: 'Remote',
+        seniority: null,
         url: 'https://jobs.ashbyhq.com/supabase/job-1',
         description: 'Build things with Postgres.',
         postedAt: new Date('2026-07-31T18:56:39.246Z'),
