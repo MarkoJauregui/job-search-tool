@@ -13,6 +13,7 @@
     "ingest": "pnpm --filter api ingest",
     "ingest:ashby": "pnpm --filter api ingest:ashby",
     "ingest:getonboard": "pnpm --filter api ingest:getonboard",
-    "score": "pnpm --filter api score"
+    "score": "pnpm --filter api score",
+    "seed:pipeline": "pnpm --filter api seed:pipeline"
   }
 }

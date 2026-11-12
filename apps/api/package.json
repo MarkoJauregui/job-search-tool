@@ -15,6 +15,7 @@
     "ingest:ashby": "nest start --entryFile ingest/run-ashby",
     "ingest:getonboard": "nest start --entryFile ingest/run-getonboard",
     "score": "nest start --entryFile scoring/run-score --",
+    "seed:pipeline": "nest start --entryFile pipeline/run-seed --",
     "start": "nest start",
     "start:dev": "nest start --watch",
     "start:debug": "nest start --debug --watch",

@@ -1,0 +1,21 @@
+{
+  "existing": [
+    {
+      "source": "ashby",
+      "externalId": "the external_id of the row in job_postings",
+      "appliedOn": "2026-01-15",
+      "notes": "Optional. Leave the line out for no notes."
+    }
+  ],
+  "manual": [
+    {
+      "company": "Example Co",
+      "title": "Full Stack Developer",
+      "url": "https://jobs.example.com/example-co/full-stack-developer",
+      "location": "Remote, Argentina",
+      "locations": ["Argentina"],
+      "workplaceType": "Remote",
+      "appliedOn": "2026-01-10"
+    }
+  ]
+}

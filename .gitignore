@@ -11,3 +11,8 @@ coverage/
 
 # Prisma client, rebuilt by `prisma generate`
 apps/api/src/generated/
+
+# My real applications, read by `pnpm seed:pipeline`. Only the example gets
+# committed.
+apps/api/seed/*.json
+!apps/api/seed/*.example.json

@@ -11,28 +11,30 @@ datasource db {
 // camelCase in TypeScript, snake_case in the database, so raw SQL
 // doesn't need quoted identifiers like "JobPosting"."externalId".
 model JobPosting {
-  id            Int        @id @default(autoincrement())
+  id            Int            @id @default(autoincrement())
   source        String
-  externalId    String     @map("external_id")
+  externalId    String         @map("external_id")
   company       String
   title         String
   // The primary location, for display.
   location      String?
   // Every location the source lists, primary first. Filter on this one:
   // many jobs list extra countries that aren't in `location`.
-  locations     String[]   @default([])
+  locations     String[]       @default([])
   // Remote, Hybrid or OnSite. Ashby sends exactly these. The Get on Board
   // mapper translates its own values into them.
-  workplaceType String?    @map("workplace_type")
+  workplaceType String?        @map("workplace_type")
   // The level the source gives the job, when it has such a field. Get on
   // Board: no_experience, junior, semi_senior, senior or expert. Ashby has no
   // field for it, so it stays empty there.
   seniority     String?
   url           String
   description   String?
-  postedAt      DateTime?  @map("posted_at") @db.Timestamptz(3)
-  createdAt     DateTime   @default(now()) @map("created_at") @db.Timestamptz(3)
+  postedAt      DateTime?      @map("posted_at") @db.Timestamptz(3)
+  createdAt     DateTime       @default(now()) @map("created_at") @db.Timestamptz(3)
   scores        JobScore[]
+  // Missing until I act on the posting. No entry means "found".
+  pipelineEntry PipelineEntry?
 
   // Dedupe: the same posting from the same source can only exist once.
   @@unique([source, externalId])
@@ -67,4 +69,41 @@ model JobScore {
   // that already have a row for the current version.
   @@unique([jobPostingId, promptVersion])
   @@map("job_scores")
+}
+
+// Where one posting stands in my job hunt. A row only exists once I've acted
+// on the posting (set a status or written a note). A posting with no row
+// counts as "found".
+model PipelineEntry {
+  id            Int                    @id @default(autoincrement())
+  jobPostingId  Int                    @unique @map("job_posting_id")
+  // Restrict: a posting I've acted on can't be deleted, so cleaning up closed
+  // jobs later can't erase an application.
+  jobPosting    JobPosting             @relation(fields: [jobPostingId], references: [id], onDelete: Restrict)
+  // found | shortlisted | applied | interview | offer | rejected. Checked by
+  // zod, not a database enum, so adding a status doesn't need a migration.
+  status        String
+  notes         String?
+  createdAt     DateTime               @default(now()) @map("created_at") @db.Timestamptz(3)
+  updatedAt     DateTime               @updatedAt @map("updated_at") @db.Timestamptz(3)
+  statusChanges PipelineStatusChange[]
+
+  @@map("pipeline_entries")
+}
+
+// One row per status change, so the pipeline has a dated history.
+model PipelineStatusChange {
+  id              Int           @id @default(autoincrement())
+  pipelineEntryId Int           @map("pipeline_entry_id")
+  pipelineEntry   PipelineEntry @relation(fields: [pipelineEntryId], references: [id], onDelete: Cascade)
+  // The status it changed to.
+  status          String
+  // The day it happened, with no time. It can be earlier than the day it was
+  // recorded: an application sent on Nov 4 and logged on Nov 12.
+  changedOn       DateTime      @map("changed_on") @db.Date
+  // When this row was written.
+  createdAt       DateTime      @default(now()) @map("created_at") @db.Timestamptz(3)
+
+  @@index([pipelineEntryId])
+  @@map("pipeline_status_changes")
 }

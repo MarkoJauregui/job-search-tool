@@ -80,6 +80,36 @@ pnpm score             # score up to 30, the cap per run
 
 It prints the tokens used, an estimated cost, and the top 10. Postings already scored with the current `PROMPT_VERSION` (in `scoring-config.ts`) are skipped, so a rerun only scores new ones. Changed the profile or the prompt? Bump `PROMPT_VERSION` to rescore.
 
+## Track applications
+
+Each posting can have a pipeline status: `found`, `shortlisted`, `applied`, `interview`, `offer` or `rejected`. A posting nobody has touched counts as `found` and has no row. Every status change is kept with the day it happened.
+
+```bash
+# Everything tracked, or one status
+curl localhost:3001/pipeline
+curl "localhost:3001/pipeline?status=applied"
+
+# Set the status of posting 408. changedOn is optional and defaults to today.
+curl -X PATCH localhost:3001/pipeline/408 \
+  -H 'content-type: application/json' \
+  -d '{"status": "interview", "changedOn": "2026-11-20"}'
+
+# Notes only. null clears them.
+curl -X PATCH localhost:3001/pipeline/408 \
+  -H 'content-type: application/json' \
+  -d '{"notes": "Call on Friday"}'
+```
+
+Each entry comes back with its posting, its newest score and its history. Any status can follow any other.
+
+To load applications sent before the tool existed, copy `apps/api/seed/applications.example.json` to `apps/api/seed/applications.json`, fill it in, and run:
+
+```bash
+pnpm seed:pipeline
+```
+
+`existing` lists postings already in the database, by `source` and `externalId`. `manual` lists postings from anywhere else. They're saved with source `manual` and the link as their id. The command only adds what's missing, so it's safe to run again. The real file is git-ignored.
+
 ## Tests
 
 ```bash
