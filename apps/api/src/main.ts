@@ -8,7 +8,9 @@ async function bootstrap() {
   app.enableShutdownHooks();
 
   const port = process.env.PORT ?? 3001;
-  await app.listen(port);
+  // Localhost only, like Postgres in docker-compose.yml: /pipeline holds where
+  // I applied and has no auth. Open it up only once auth is in front of it.
+  await app.listen(port, '127.0.0.1');
   Logger.log(`API listening on http://localhost:${port}`, 'Bootstrap');
 }
 await bootstrap();

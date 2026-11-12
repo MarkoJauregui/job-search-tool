@@ -34,7 +34,7 @@ Apply migrations and generate the Prisma client:
 pnpm db:migrate
 ```
 
-Start the API on port 3001, with reload on save:
+Start the API on port 3001, with reload on save. It only answers on this machine (localhost), since it holds where I applied and has no auth yet:
 
 ```bash
 pnpm dev
@@ -89,10 +89,11 @@ Each posting can have a pipeline status: `found`, `shortlisted`, `applied`, `int
 curl localhost:3001/pipeline
 curl "localhost:3001/pipeline?status=applied"
 
-# Set the status of posting 408. changedOn is optional and defaults to today.
+# Set the status of posting 408. changedOn is optional, defaults to today,
+# and can't be in the future.
 curl -X PATCH localhost:3001/pipeline/408 \
   -H 'content-type: application/json' \
-  -d '{"status": "interview", "changedOn": "2026-11-20"}'
+  -d '{"status": "interview", "changedOn": "2026-11-10"}'
 
 # Notes only. null clears them.
 curl -X PATCH localhost:3001/pipeline/408 \

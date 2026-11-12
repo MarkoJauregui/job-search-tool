@@ -130,7 +130,7 @@ describe('Pipeline API (e2e)', () => {
       ]);
     });
 
-    it('orders history by the day it happened, not the day it was recorded', async () => {
+    it('orders history by the day it happened, but keeps the status set last', async () => {
       const posting = await addPosting();
       await patch(posting.id, { status: 'applied', changedOn: '2026-11-10' });
 
@@ -143,6 +143,9 @@ describe('Pipeline API (e2e)', () => {
         { status: 'shortlisted', changedOn: '2026-11-08' },
         { status: 'applied', changedOn: '2026-11-10' },
       ]);
+      // The status is the last one set, not the one with the latest day, so
+      // here it no longer matches the end of the history.
+      expect(response.body.status).toBe('shortlisted');
     });
 
     it('adds no history when the status is the one it already has', async () => {

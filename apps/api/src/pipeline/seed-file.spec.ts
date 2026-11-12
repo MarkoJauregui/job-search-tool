@@ -51,6 +51,14 @@ describe('parseSeedFile', () => {
     expect(() => parse(file)).toThrow(/existing\.1\.appliedOn: /);
   });
 
+  it('rejects an application dated in the future', () => {
+    const file = { existing: [{ ...existing, appliedOn: '2999-01-01' }] };
+
+    expect(() => parse(file)).toThrow(
+      /existing\.0\.appliedOn: Can't be in the future/,
+    );
+  });
+
   it('rejects a manual posting with no company', () => {
     const { company: _company, ...noCompany } = manual;
 

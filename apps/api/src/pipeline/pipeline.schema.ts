@@ -1,5 +1,6 @@
 import { z } from 'zod';
-import { PIPELINE_STATUSES } from './pipeline-status.js';
+import { todayIn } from './calendar-date.js';
+import { HOME_TIME_ZONE, PIPELINE_STATUSES } from './pipeline-status.js';
 
 export const MAX_NOTES_LENGTH = 5000;
 // Postgres INTEGER tops out here. A bigger id can't exist, and Prisma would
@@ -8,8 +9,18 @@ const MAX_POSTING_ID = 2_147_483_647;
 
 export const pipelineStatusSchema = z.enum(PIPELINE_STATUSES);
 
-// A calendar day, "2026-11-04". zod checks it's a real one.
-export const calendarDateSchema = z.iso.date();
+// A calendar day, "2026-11-04". zod checks it's a real one, and that it isn't
+// after today: a typo like 2062 would sort after every real change in the
+// history.
+export const calendarDateSchema = z.iso.date().refine(
+  // "YYYY-MM-DD" text sorts in the same order as the days.
+  (day) => day <= todayIn(HOME_TIME_ZONE),
+  {
+    message: "Can't be in the future",
+    // Only for a real date, so "Nov 11" gets one error, not two.
+    when: (payload) => payload.issues.length === 0,
+  },
+);
 
 // The body of PATCH /pipeline/:postingId. strictObject: an unknown field is
 // an error, so a typo like "note" doesn't get silently ignored.

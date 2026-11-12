@@ -4,7 +4,8 @@ import {
   postingIdSchema,
   updatePipelineSchema,
 } from './pipeline.schema.js';
-import { PIPELINE_STATUSES } from './pipeline-status.js';
+import { todayIn } from './calendar-date.js';
+import { HOME_TIME_ZONE, PIPELINE_STATUSES } from './pipeline-status.js';
 
 describe('updatePipelineSchema', () => {
   it.each(PIPELINE_STATUSES)('accepts the status %s', (status) => {
@@ -82,6 +83,34 @@ describe('updatePipelineSchema', () => {
     expect(
       updatePipelineSchema.safeParse({ status: 'applied', changedOn }).success,
     ).toBe(false);
+  });
+
+  it('rejects a changedOn in the future', () => {
+    const result = updatePipelineSchema.safeParse({
+      status: 'applied',
+      changedOn: '2999-01-01',
+    });
+    expect(result.error?.issues).toEqual([
+      expect.objectContaining({
+        path: ['changedOn'],
+        message: "Can't be in the future",
+      }),
+    ]);
+  });
+
+  it('accepts today as changedOn', () => {
+    const today = todayIn(HOME_TIME_ZONE);
+    expect(
+      updatePipelineSchema.parse({ status: 'applied', changedOn: today }),
+    ).toEqual({ status: 'applied', changedOn: today });
+  });
+
+  it('gives a malformed changedOn one error, not two', () => {
+    const result = updatePipelineSchema.safeParse({
+      status: 'applied',
+      changedOn: 'Nov 11',
+    });
+    expect(result.error?.issues).toHaveLength(1);
   });
 
   it('rejects fields it does not know', () => {
