@@ -106,6 +106,7 @@ describe('passesPrefilter', () => {
     locations: ['Remote'],
     workplaceType: 'Remote',
     seniority: 'semi_senior',
+    description: 'Build things with TypeScript.',
   };
 
   it('keeps a posting that passes the title, seniority and location checks', () => {
@@ -123,6 +124,14 @@ describe('passesPrefilter', () => {
     );
     expect(passesPrefilter({ ...posting, locations: ['Chile'] })).toBe(false);
   });
+
+  // Real case: postings added by hand, with a link but no text.
+  it.each([null, '', '  \n'])(
+    'drops a posting whose description is %j, since Claude would have nothing to read',
+    (description) => {
+      expect(passesPrefilter({ ...posting, description })).toBe(false);
+    },
+  );
 });
 
 describe('passesLocationFilter', () => {

@@ -70,7 +70,7 @@ pnpm ingest:getonboard   # the categories in apps/api/src/ingest/getonboard/geto
 
 ## Score postings with Claude
 
-Needs `ANTHROPIC_API_KEY` in `apps/api/.env`. Postings first go through a cheap filter on title, seniority and location (`apps/api/src/scoring/prefilter-rules.ts`). Seniority is the level the source gives the job. Only Get on Board has one, and `senior` and `expert` are dropped. The ones that pass are scored against `apps/api/src/scoring/profile.md`, newest first, and saved to `job_scores`:
+Needs `ANTHROPIC_API_KEY` in `apps/api/.env`. Postings first go through a cheap filter on title, seniority and location (`apps/api/src/scoring/prefilter-rules.ts`). Seniority is the level the source gives the job. Only Get on Board has one, and `senior` and `expert` are dropped. A posting with no description is dropped too, since Claude would have nothing to read. The ones that pass are scored against `apps/api/src/scoring/profile.md`, newest first, and saved to `job_scores`:
 
 ```bash
 pnpm score --dry-run   # what would be scored, no Claude calls

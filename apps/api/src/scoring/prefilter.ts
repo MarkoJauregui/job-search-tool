@@ -12,7 +12,7 @@ import {
 
 export type PrefilterFields = Pick<
   JobPosting,
-  'title' | 'locations' | 'workplaceType' | 'seniority'
+  'title' | 'locations' | 'workplaceType' | 'seniority' | 'description'
 >;
 export type LocationFields = Pick<JobPosting, 'locations' | 'workplaceType'>;
 
@@ -83,10 +83,17 @@ export function passesLocationFilter({
   );
 }
 
+// A posting added by hand can have a link and no text. Scoring it would pay
+// Claude to read "No description provided."
+export function hasDescription(description: string | null): boolean {
+  return description !== null && description.trim() !== '';
+}
+
 export function passesPrefilter(posting: PrefilterFields): boolean {
   return (
     passesTitleFilter(posting.title) &&
     passesSeniorityFilter(posting.seniority) &&
-    passesLocationFilter(posting)
+    passesLocationFilter(posting) &&
+    hasDescription(posting.description)
   );
 }

@@ -85,6 +85,7 @@ describe('ScoringService', () => {
       locations?: string[];
       postedAt?: Date;
       seniority?: string;
+      description?: string | null;
     } = {},
   ) {
     return prisma.jobPosting.create({
@@ -96,7 +97,10 @@ describe('ScoringService', () => {
         locations: overrides.locations ?? ['Remote, Global'],
         workplaceType: 'Remote',
         url: `https://jobs.ashbyhq.com/acme/${encodeURIComponent(title)}`,
-        description: 'Build things with TypeScript.',
+        description:
+          overrides.description === undefined
+            ? 'Build things with TypeScript.'
+            : overrides.description,
         postedAt: overrides.postedAt ?? null,
         seniority: overrides.seniority ?? null,
       },
@@ -115,6 +119,18 @@ describe('ScoringService', () => {
     expect(fakeClaude.calls).toBe(1);
     const saved = await prisma.jobScore.findMany();
     expect(saved.map((row) => row.jobPostingId)).toEqual([midLevel.id]);
+  });
+
+  it('does not pay to score a posting with no description', async () => {
+    await addPosting('Full Stack Developer', { description: null });
+    const described = await addPosting('Full Stack Engineer');
+
+    const summary = await scoring.run();
+
+    expect(summary).toMatchObject({ totalPostings: 2, passedPrefilter: 1 });
+    expect(fakeClaude.calls).toBe(1);
+    const saved = await prisma.jobScore.findMany();
+    expect(saved.map((row) => row.jobPostingId)).toEqual([described.id]);
   });
 
   it('scores postings that pass the pre-filter and saves the results', async () => {
