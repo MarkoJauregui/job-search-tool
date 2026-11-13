@@ -1,37 +1,22 @@
 import { Injectable, NotFoundException } from '@nestjs/common';
 import type { Prisma } from '../generated/prisma/client.js';
+import {
+  POSTING_SUMMARY_SELECT,
+  type LatestScore,
+  type PostingSummary,
+} from '../postings/posting-summary.js';
 import { PrismaService } from '../prisma/prisma.service.js';
 import { fromDateColumn, toDateColumn, todayIn } from './calendar-date.js';
 import type {
   ListPipelineQuery,
   UpdatePipelineInput,
 } from './pipeline.schema.js';
-import { HOME_TIME_ZONE, type PipelineStatus } from './pipeline-status.js';
+import { HOME_TIME_ZONE, STARTING_STATUS } from './pipeline-status.js';
 
-// What a posting counts as before it has an entry.
-const STARTING_STATUS: PipelineStatus = 'found';
-
-// What gets loaded with every entry: the posting without its description
-// (long, and a list doesn't need it), its newest score, and the history.
+// What gets loaded with every entry: the posting as a list shows it, with its
+// newest score, and the history.
 const ENTRY_INCLUDE = {
-  jobPosting: {
-    select: {
-      id: true,
-      source: true,
-      company: true,
-      title: true,
-      location: true,
-      workplaceType: true,
-      seniority: true,
-      url: true,
-      postedAt: true,
-      scores: {
-        orderBy: [{ createdAt: 'desc' }, { id: 'desc' }],
-        take: 1,
-        select: { score: true, seniorityFit: true, promptVersion: true },
-      },
-    },
-  },
+  jobPosting: { select: POSTING_SUMMARY_SELECT },
   statusChanges: {
     // By the day it happened. Same day: the order they were recorded in.
     orderBy: [{ changedOn: 'asc' }, { id: 'asc' }],
@@ -42,16 +27,15 @@ const ENTRY_INCLUDE = {
 type EntryRow = Prisma.PipelineEntryGetPayload<{
   include: typeof ENTRY_INCLUDE;
 }>;
-type PostingRow = EntryRow['jobPosting'];
-type ScoreRow = PostingRow['scores'][number];
 
 // One pipeline entry as the API returns it.
 export interface PipelineEntryView {
   status: string;
   notes: string | null;
   updatedAt: Date;
-  posting: Omit<PostingRow, 'scores'>;
-  latestScore: ScoreRow | null;
+  posting: PostingSummary;
+  // Null for a posting that was never scored, like one added by hand.
+  latestScore: LatestScore | null;
   // Oldest first. changedOn is a day, "2026-11-04".
   history: { status: string; changedOn: string }[];
 }

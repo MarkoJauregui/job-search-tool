@@ -1,9 +1,24 @@
 import { Injectable } from '@nestjs/common';
 import type { JobPosting } from '../generated/prisma/client.js';
+import { STARTING_STATUS } from '../pipeline/pipeline-status.js';
 import { PrismaService } from '../prisma/prisma.service.js';
+import {
+  POSTING_SUMMARY_SELECT,
+  type LatestScore,
+  type PostingSummary,
+} from './posting-summary.js';
 
 // Hard cap until the list gets real pagination and filters.
 const MAX_POSTINGS = 100;
+
+// One row of the ranked list, as GET /postings/scored returns it. The same
+// field names as a pipeline entry (GET /pipeline), minus notes and history.
+export interface ScoredPostingView {
+  posting: PostingSummary;
+  latestScore: LatestScore;
+  // "found" until I act on the posting.
+  status: string;
+}
 
 // What a fetcher hands over: the columns that come from the source. Named one
 // by one (Pick, not Omit), so a column added to JobPosting later doesn't
@@ -42,6 +57,31 @@ export class PostingsService {
       orderBy: { createdAt: 'desc' },
       take: MAX_POSTINGS,
     });
+  }
+
+  // Every posting that has a score, best first, with where it stands in the
+  // pipeline. No cap: scoring costs money, so this list grows slowly.
+  async listScored(): Promise<ScoredPostingView[]> {
+    const rows = await this.prisma.jobPosting.findMany({
+      where: { scores: { some: {} } },
+      // Ties keep this order, because the sort below is stable.
+      orderBy: { id: 'asc' },
+      select: {
+        ...POSTING_SUMMARY_SELECT,
+        pipelineEntry: { select: { status: true } },
+      },
+    });
+
+    // Sorted here, not in the query: Prisma can't order postings by a field
+    // of their newest score.
+    return rows
+      .map(({ scores, pipelineEntry, ...posting }) => ({
+        posting,
+        // Always there: the `where` above only lets scored postings through.
+        latestScore: scores[0],
+        status: pipelineEntry?.status ?? STARTING_STATUS,
+      }))
+      .sort((a, b) => b.latestScore.score - a.latestScore.score);
   }
 
   // Inserts new postings and updates ones we already have, so running a
