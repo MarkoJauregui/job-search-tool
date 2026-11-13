@@ -6,3 +6,8 @@ packages:
 onlyBuiltDependencies:
   - '@prisma/engines'
   - prisma
+
+# Never install a version published in the last 3 days (the value is in
+# minutes). A bad release is usually caught and pulled within that time.
+# It covers the packages our packages depend on too, which nobody pins.
+minimumReleaseAge: 4320
