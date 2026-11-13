@@ -1,0 +1,46 @@
+@import 'tailwindcss';
+
+/* The palette. Light by default, dark when the system is. */
+:root {
+  color-scheme: light dark;
+  --page: #f5f7f8;
+  --ink: #16202e;
+  --muted: #5a6677;
+  --line: #d9dee4;
+  /* The highlighter stroke behind a score. */
+  --marker: #ffe14d;
+  --fit-good: #1f8a5b;
+  --fit-stretch: #c98a00;
+  --fit-off: #c2452d;
+  --fit-unclear: #8c96a3;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    --page: #12171e;
+    --ink: #e9edf2;
+    --muted: #9aa6b5;
+    --line: #2a3340;
+    --marker: #6b5800;
+    --fit-good: #4cc38a;
+    --fit-stretch: #e3b341;
+    --fit-off: #f0715b;
+    --fit-unclear: #6f7b8a;
+  }
+}
+
+/* Turns the palette into Tailwind classes: bg-page, text-muted, border-line.
+   `inline` makes each class point at the variable, so dark mode just works. */
+@theme inline {
+  --color-page: var(--page);
+  --color-ink: var(--ink);
+  --color-muted: var(--muted);
+  --color-line: var(--line);
+  --color-marker: var(--marker);
+  --color-fit-good: var(--fit-good);
+  --color-fit-stretch: var(--fit-stretch);
+  --color-fit-off: var(--fit-off);
+  --color-fit-unclear: var(--fit-unclear);
+  /* Fonts the system already has, so nothing is fetched from a font service. */
+  --font-sans: 'Avenir Next', 'Segoe UI', system-ui, sans-serif;
+}

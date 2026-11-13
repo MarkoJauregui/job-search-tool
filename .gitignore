@@ -4,6 +4,10 @@ coverage/
 *.tsbuildinfo
 .DS_Store
 
+# Next.js build output, and a types file it rewrites on every run
+.next/
+next-env.d.ts
+
 # Local env files. Only the examples get committed.
 .env
 .env.*

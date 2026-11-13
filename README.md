@@ -12,6 +12,7 @@
 
 ![TypeScript 6](https://img.shields.io/badge/TypeScript-6-3178C6?logo=typescript&logoColor=white)
 ![NestJS 12](https://img.shields.io/badge/NestJS-12-E0234E?logo=nestjs&logoColor=white)
+![Next.js 16](https://img.shields.io/badge/Next.js-16-000000?logo=nextdotjs&logoColor=white)
 ![Prisma 7](https://img.shields.io/badge/Prisma-7-2D3748?logo=prisma&logoColor=white)
 ![PostgreSQL 18](https://img.shields.io/badge/PostgreSQL-18-4169E1?logo=postgresql&logoColor=white)
 ![Vitest 4](https://img.shields.io/badge/Vitest-4-6E9F18?logo=vitest&logoColor=white)
@@ -22,7 +23,7 @@
 
 </div>
 
-I built this to run my own job search. Today it's a Nest.js API with Postgres. The Next.js dashboard comes next.
+I built this to run my own job search. Today it's a Nest.js API with Postgres, and the first page of a Next.js dashboard: the ranked list.
 
 ## How it works
 
@@ -49,6 +50,10 @@ I built this to run my own job search. Today it's a Nest.js API with Postgres. T
                  ▼
         ┌─────────────────┐
         │     pipeline    │  found → shortlisted → applied → interview → offer
+        └────────┬────────┘
+                 ▼
+        ┌─────────────────┐
+        │    dashboard    │  the ranked list, with each posting's status
         └─────────────────┘
 ```
 
@@ -58,7 +63,7 @@ I built this to run my own job search. Today it's a Nest.js API with Postgres. T
 | Store | ✅ | Postgres with Prisma. Running an ingest twice never duplicates a posting |
 | Score | ✅ | Claude returns a score, reasons and gaps as structured output |
 | Track | ✅ | A pipeline status per posting, with notes and a dated history |
-| UI | 🚧 | Next.js dashboard, next up |
+| UI | 🚧 | Next.js dashboard. The ranked list is in. Filters, posting detail and the pipeline board are next |
 
 ## Quick start
 
@@ -68,10 +73,12 @@ You need Node 22+, pnpm and Docker running.
 pnpm install
 cp .env.example .env
 cp apps/api/.env.example apps/api/.env
+cp apps/web/.env.example apps/web/.env
 
 pnpm db:up        # Postgres on port 5433, data kept in a Docker volume
 pnpm db:migrate   # apply migrations and generate the Prisma client
 pnpm dev          # API on port 3001, with reload on save
+pnpm dev:web      # dashboard on port 3000, in a second terminal
 ```
 
 Check it, then pull some jobs:
@@ -82,7 +89,9 @@ pnpm ingest
 curl localhost:3001/postings
 ```
 
-The API only answers on this machine (localhost), since it holds where I applied and has no auth yet.
+Then open [localhost:3000](http://localhost:3000) for the ranked list.
+
+The API and the dashboard only answer on this machine (localhost), since they show where I applied and have no auth yet.
 
 ## Commands
 
@@ -91,13 +100,16 @@ The API only answers on this machine (localhost), since it holds where I applied
 | `pnpm db:up` | Start Postgres in Docker |
 | `pnpm db:migrate` | Apply migrations and generate the Prisma client |
 | `pnpm dev` | Start the API on port 3001 |
+| `pnpm dev:web` | Start the dashboard on port 3000 |
 | `pnpm ingest` | Pull postings from every source |
 | `pnpm ingest:ashby` | Pull from Ashby only |
 | `pnpm ingest:getonboard` | Pull from Get on Board only |
 | `pnpm score` | Score new postings with Claude. Takes `--dry-run` and `--limit N` |
 | `pnpm seed:pipeline` | Load past applications from a JSON file |
-| `pnpm --filter api test` | Unit tests |
-| `pnpm --filter api test:e2e` | End-to-end tests, on their own database |
+| `pnpm --filter api test` | The API's unit tests |
+| `pnpm --filter api test:e2e` | The API's end-to-end tests, on their own database |
+| `pnpm --filter web test` | The dashboard's tests |
+| `pnpm -r lint` and `pnpm -r typecheck` | Lint and type-check both apps |
 | `pnpm db:down` | Stop Postgres and keep the data |
 
 ## Pull jobs
@@ -170,6 +182,7 @@ pnpm seed:pipeline
 |---|---|---|
 | `GET` | `/health` | Runs a real query against the database. 503 when it's down |
 | `GET` | `/postings` | The newest 100 postings |
+| `GET` | `/postings/scored` | The ranked list: every scored posting, best first, with its pipeline status |
 | `GET` | `/pipeline` | Tracked postings, each with its newest score and history. `?status=` filters |
 | `PATCH` | `/pipeline/:postingId` | Set the status, the notes, or both |
 
@@ -190,7 +203,12 @@ apps/api
 │   ├── prisma/      the database connection
 │   └── scoring/     pre-filter, prompt, profile and the Claude client
 └── test/            e2e tests against real Postgres
-apps/web             Next.js dashboard (next)
+apps/web
+├── src/
+│   ├── app/         pages. The ranked list is the home page
+│   ├── components/  the table
+│   └── lib/         the API call, checked with zod, and display labels
+└── test/            a stand-in for the API, used by the tests
 docker-compose.yml   Postgres 18
 ```
 
@@ -202,6 +220,7 @@ docker-compose.yml   Postgres 18
 - **Cheap rules first, Claude second.** The pre-filter costs nothing and drops most postings. Only the ones that pass are paid for.
 - **Scores are versioned.** Each score is saved with its prompt version. A test fails when anything that shapes a score changes, as a reminder to bump the version.
 - **History is kept by day.** A status change stores the day it happened, so an application sent last week can be logged today.
+- **The browser never calls the API.** Dashboard pages fetch on the server and send finished HTML. The API's address stays out of the browser, and the API needs no CORS setup.
 - **Tests never touch real data.** The e2e tests run on a separate database, and they refuse to wipe one whose name doesn't end in `_test`.
 
 ## Sources and terms
@@ -217,9 +236,12 @@ I checked each source's terms before adding it.
 ```bash
 pnpm --filter api test
 pnpm --filter api test:e2e
+pnpm --filter web test
 ```
 
 The e2e tests need Postgres running. They use a separate `jobsearch_test` database, created on the first run and wiped between tests, so your real data is never touched.
+
+The dashboard's tests need nothing running. A stand-in answers for the API.
 
 ## Change the schema
 
@@ -241,7 +263,8 @@ docker compose down -v
 
 ## Roadmap
 
-- [ ] Next.js dashboard: ranked list, filters, posting detail and a pipeline board
+- [x] Dashboard: the ranked list
+- [ ] Dashboard: filters, posting detail and a pipeline board
 - [ ] Docker Compose for the whole stack, and CI on every pull request
 - [ ] Evals: label postings by hand and measure how often Claude agrees
 - [ ] Deploy it, with auth in front of the API
