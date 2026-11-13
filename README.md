@@ -63,7 +63,7 @@ I built this to run my own job search. Today it's a Nest.js API with Postgres, a
 | Store | ✅ | Postgres with Prisma. Running an ingest twice never duplicates a posting |
 | Score | ✅ | Claude returns a score, reasons and gaps as structured output |
 | Track | ✅ | A pipeline status per posting, with notes and a dated history |
-| UI | 🚧 | Next.js dashboard. The ranked list is in. Filters, posting detail and the pipeline board are next |
+| UI | 🚧 | Next.js dashboard. The ranked list is in, and each row's status can be set from it. Filters, posting detail and the pipeline board are next |
 
 ## Quick start
 
@@ -149,6 +149,8 @@ It prints the tokens used, an estimated cost, and the top 10. Postings already s
 
 Each posting can have a pipeline status: `found`, `shortlisted`, `applied`, `interview`, `offer` or `rejected`. A posting nobody has touched counts as `found` and has no row. Every status change is kept with the day it happened.
 
+The quick way is the dashboard: pick a status in a row's Status column, and it's saved with today's date. The same over HTTP, which can also backdate a change and set notes:
+
 ```bash
 # Everything tracked, or one status
 curl localhost:3001/pipeline
@@ -205,8 +207,8 @@ apps/api
 └── test/            e2e tests against real Postgres
 apps/web
 ├── src/
-│   ├── app/         pages. The ranked list is the home page
-│   ├── components/  the table
+│   ├── app/         pages, and the Server Action that saves a status
+│   ├── components/  the table and the status dropdown
 │   └── lib/         the API call, checked with zod, and display labels
 └── test/            a stand-in for the API, used by the tests
 docker-compose.yml   Postgres 18
@@ -220,7 +222,8 @@ docker-compose.yml   Postgres 18
 - **Cheap rules first, Claude second.** The pre-filter costs nothing and drops most postings. Only the ones that pass are paid for.
 - **Scores are versioned.** Each score is saved with its prompt version. A test fails when anything that shapes a score changes, as a reminder to bump the version.
 - **History is kept by day.** A status change stores the day it happened, so an application sent last week can be logged today.
-- **The browser never calls the API.** Dashboard pages fetch on the server and send finished HTML. The API's address stays out of the browser, and the API needs no CORS setup.
+- **The browser never calls the API.** Dashboard pages fetch on the server and send finished HTML, and a status change goes through a Server Action, which also runs on the server. The API's address stays out of the browser, and the API needs no CORS setup.
+- **A status can't be saved twice by accident.** The dropdown turns itself off while a change is being saved.
 - **Tests never touch real data.** The e2e tests run on a separate database, and they refuse to wipe one whose name doesn't end in `_test`.
 
 ## Sources and terms
@@ -264,6 +267,7 @@ docker compose down -v
 ## Roadmap
 
 - [x] Dashboard: the ranked list
+- [x] Dashboard: set a posting's status from the list
 - [ ] Dashboard: filters, posting detail and a pipeline board
 - [ ] Docker Compose for the whole stack, and CI on every pull request
 - [ ] Evals: label postings by hand and measure how often Claude agrees

@@ -116,6 +116,7 @@ describe('loadScoredPostings', () => {
       problem: expect.stringMatching(
         /at .*3001 didn't answer within 5 seconds/,
       ),
+      timedOut: true,
     });
   });
 

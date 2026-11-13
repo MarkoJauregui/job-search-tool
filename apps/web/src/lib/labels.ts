@@ -1,4 +1,4 @@
-import type { PipelineStatus, SeniorityFit } from './scored-postings';
+import type { PipelineStatus, SeniorityFit } from './api-values';
 
 // The words the page shows for the values the API stores. Record<...> makes
 // TypeScript complain here when a value is added to either list.

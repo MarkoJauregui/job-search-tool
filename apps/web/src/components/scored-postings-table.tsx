@@ -1,12 +1,11 @@
-import { FIT_LABELS, placeLabel, STATUS_LABELS } from '@/lib/labels';
-import type {
-  PipelineStatus,
-  ScoredPosting,
-  SeniorityFit,
-} from '@/lib/scored-postings';
+import { setPipelineStatus } from '@/app/actions';
+import { FIT_LABELS, placeLabel } from '@/lib/labels';
+import type { SeniorityFit } from '@/lib/api-values';
+import type { ScoredPosting } from '@/lib/scored-postings';
+import { StatusSelect } from './status-select';
 
-// The ranked list as a table, in the order it's given. No state and no
-// browser code, so it renders on the server.
+// The ranked list as a table, in the order it's given. It renders on the
+// server. Only the status dropdown in each row runs in the browser.
 export function ScoredPostingsTable({
   postings,
 }: {
@@ -62,7 +61,12 @@ export function ScoredPostingsTable({
               </td>
               <td className="max-w-60 py-4 pr-6">{placeLabel(posting)}</td>
               <td className="py-4">
-                <Status status={status} />
+                <StatusSelect
+                  postingId={posting.id}
+                  postingName={`${posting.title} at ${posting.company}`}
+                  status={status}
+                  saveAction={setPipelineStatus}
+                />
               </td>
             </tr>
           ))}
@@ -110,23 +114,6 @@ function Fit({ fit }: { fit: SeniorityFit }) {
     <span className="inline-flex items-center gap-2 whitespace-nowrap">
       <span aria-hidden className={`size-2 rounded-full ${FIT_DOTS[fit]}`} />
       {FIT_LABELS[fit]}
-    </span>
-  );
-}
-
-// "Found" is every posting I haven't touched, so it stays quiet. A status I
-// set myself gets a border, like a stamp.
-function Status({ status }: { status: PipelineStatus }) {
-  if (status === 'found') {
-    return <span className="text-muted">{STATUS_LABELS[status]}</span>;
-  }
-  const tone =
-    status === 'rejected' ? 'border-line text-muted' : 'border-ink text-ink';
-  return (
-    <span
-      className={`inline-block rounded-sm border px-2 py-0.5 text-sm font-medium whitespace-nowrap ${tone}`}
-    >
-      {STATUS_LABELS[status]}
     </span>
   );
 }
