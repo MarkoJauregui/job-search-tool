@@ -40,8 +40,10 @@ describe('Scored postings page', () => {
   const renderPage = async (query?: Record<string, string>) =>
     render(await page(query));
 
-  // Every table row except the header.
-  const postingRows = () => screen.getAllByRole('row').slice(1);
+  // The ranked list, and each posting in it.
+  const RANKED_LIST = { name: 'Scored postings, best score first' };
+  const postingRows = () =>
+    within(screen.getByRole('list', RANKED_LIST)).getAllByRole('listitem');
   const titles = () =>
     postingRows().map(
       (row) => within(row).getByRole('link').firstChild?.textContent,
@@ -80,7 +82,8 @@ describe('Scored postings page', () => {
 
     const [row] = postingRows();
     within(row).getByText('Resend');
-    within(row).getByText('60');
+    // The box comes first, and says what its number is.
+    expect(row.textContent).toMatch(/^Score 60/);
     within(row).getByText('Too senior');
     within(row).getByText('Remote (Americas)');
     expect(within(row).getByRole<HTMLSelectElement>('combobox').value).toBe(
@@ -140,13 +143,13 @@ describe('Scored postings page', () => {
     screen.getByText('2 postings, best score first.');
   });
 
-  it('says so when nothing is scored yet, with no empty table', async () => {
+  it('says so when nothing is scored yet, with no empty list', async () => {
     apiAnswers([]);
 
     await renderPage();
 
     screen.getByText(/No scored postings yet/);
-    expect(screen.queryByRole('table')).toBeNull();
+    expect(screen.queryByRole('list', RANKED_LIST)).toBeNull();
   });
 
   it('shows what went wrong when the API cannot be reached', async () => {
@@ -157,7 +160,7 @@ describe('Scored postings page', () => {
     expect(screen.getByRole('alert').textContent).toMatch(
       /Can't reach the API/,
     );
-    expect(screen.queryByRole('table')).toBeNull();
+    expect(screen.queryByRole('list', RANKED_LIST)).toBeNull();
   });
 
   describe('with filters in the URL', () => {
@@ -246,7 +249,7 @@ describe('Scored postings page', () => {
       await renderPage(query);
 
       screen.getByText(message);
-      expect(screen.queryByRole('table')).toBeNull();
+      expect(screen.queryByRole('list', RANKED_LIST)).toBeNull();
     });
 
     it('offers the whole list again when no posting matches', async () => {

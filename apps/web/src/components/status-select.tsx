@@ -76,11 +76,12 @@ export function StatusSelect({
   }, [isSaving]);
 
   // "Found" is every posting I haven't touched, so it stays quiet, and so
-  // does a rejection. A status that's still in play gets the dark border.
-  const tone =
-    shown === 'found' || shown === 'rejected'
-      ? 'border-line text-muted'
-      : 'border-ink text-ink';
+  // does a rejection. A status that's still in play is filled with celeste,
+  // so the postings I'm working on stand out down the list.
+  const quiet = shown === 'found' || shown === 'rejected';
+  const tone = quiet
+    ? 'border-line bg-page text-muted hover:border-muted'
+    : 'border-soft bg-soft text-ink';
 
   return (
     <div>
@@ -97,7 +98,7 @@ export function StatusSelect({
             );
             if (next) choose(next);
           }}
-          className={`cursor-pointer appearance-none rounded-sm border bg-page py-0.5 pr-7 pl-2 text-sm font-medium focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink disabled:cursor-wait disabled:opacity-60 ${tone}`}
+          className={`w-32 cursor-pointer appearance-none rounded-full border py-1 pr-8 pl-3.5 text-sm font-medium focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink disabled:cursor-wait disabled:opacity-60 [&>option]:bg-page [&>option]:text-ink ${tone}`}
         >
           {PIPELINE_STATUSES.map((value) => (
             <option key={value} value={value}>
@@ -109,7 +110,7 @@ export function StatusSelect({
         <svg
           aria-hidden
           viewBox="0 0 12 12"
-          className={`pointer-events-none absolute top-1/2 right-2 size-3 -translate-y-1/2 fill-none stroke-current stroke-2 ${tone}`}
+          className={`pointer-events-none absolute top-1/2 right-3 size-3 -translate-y-1/2 fill-none stroke-current stroke-2 ${quiet ? 'text-muted' : 'text-ink'}`}
         >
           <path d="M2.5 4.5 6 8l3.5-3.5" />
         </svg>

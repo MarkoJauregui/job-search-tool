@@ -208,7 +208,7 @@ apps/api
 apps/web
 ├── src/
 │   ├── app/         pages, and the Server Action that saves a status
-│   ├── components/  the table, the filters and the status dropdown
+│   ├── components/  the list, the filters and the status dropdown
 │   └── lib/         the API call, checked with zod, the filters and display labels
 └── test/            a stand-in for the API, used by the tests
 docker-compose.yml   Postgres 18

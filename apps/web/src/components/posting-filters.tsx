@@ -3,11 +3,14 @@ import type { ReactNode } from 'react';
 import { PIPELINE_STATUSES } from '@/lib/api-values';
 import { filtersHref, type Filters } from '@/lib/filters';
 import { STATUS_LABELS } from '@/lib/labels';
+import { SCORE_BANDS } from '@/lib/score-bands';
 import type { ScoredPosting } from '@/lib/scored-postings';
 
-// Where each band of the API's scoring prompt starts: a stretch, a good fit,
-// a strong fit (scoring-prompt.ts in apps/api).
-const USUAL_MIN_SCORES = [40, 60, 80];
+// Where each band of the scoring prompt starts: a stretch, a good fit, a
+// strong fit. 40, 60, 80.
+const USUAL_MIN_SCORES: number[] = SCORE_BANDS.map(({ from }) => from)
+  .filter((from) => from > 0)
+  .toSorted((a, b) => a - b);
 
 // The two filters, as rows of links. A filter is only an address
 // (/?status=applied&minScore=60), so picking one is following a link: no
@@ -30,11 +33,12 @@ export function PostingFilters({
   }
 
   return (
-    <nav aria-label="Filters" className="mt-6 flex flex-col gap-2">
+    <nav aria-label="Filters" className="mt-10 flex flex-col gap-3">
       <FilterGroup id="filter-status" label="Status">
         <FilterLink
           href={filtersHref({ ...filters, status: null })}
           current={filters.status === null}
+          className={APART_AFTER}
         >
           All <Count value={scoredEnough.length} />
         </FilterLink>
@@ -43,6 +47,9 @@ export function PostingFilters({
             key={status}
             href={filtersHref({ ...filters, status })}
             current={filters.status === status}
+            // The other five are the pipeline, in order. Rejected is a way
+            // out of it, not the next step.
+            className={status === 'rejected' ? APART_BEFORE : undefined}
           >
             {STATUS_LABELS[status]}{' '}
             <Count
@@ -75,6 +82,11 @@ export function PostingFilters({
   );
 }
 
+// A rule between groups of links in a row, on screens wide enough to keep
+// the row on one line.
+const APART_AFTER = 'sm:mr-2 sm:border-r sm:border-line sm:pr-3';
+const APART_BEFORE = 'sm:ml-2 sm:border-l sm:border-line sm:pl-3';
+
 function FilterGroup({
   id,
   label,
@@ -85,12 +97,12 @@ function FilterGroup({
   children: ReactNode;
 }) {
   return (
-    <div className="flex flex-wrap items-baseline gap-x-3 gap-y-1">
+    <div className="flex flex-wrap items-center gap-x-4 gap-y-1.5">
       {/* Beside its links on a wide screen, above them on a phone. */}
-      <span id={id} className="w-full text-sm text-muted sm:w-28">
+      <span id={id} className="w-full text-[0.8125rem] text-muted sm:w-28">
         {label}
       </span>
-      <ul aria-labelledby={id} className="flex flex-wrap gap-1">
+      <ul aria-labelledby={id} className="flex flex-wrap items-center gap-1">
         {children}
       </ul>
     </div>
@@ -100,25 +112,27 @@ function FilterGroup({
 function FilterLink({
   href,
   current,
+  className,
   children,
 }: {
   href: string;
   current: boolean;
+  className?: string;
   children: ReactNode;
 }) {
-  // The filter in use gets the dark border, like a status that's in play.
+  // The filter in use gets a celeste pill, like a posting in play.
   const tone = current
-    ? 'border-ink text-ink'
-    : 'border-transparent text-muted hover:border-line hover:text-ink';
+    ? 'bg-soft text-ink'
+    : 'text-muted hover:text-ink hover:underline hover:decoration-line hover:underline-offset-4';
   return (
-    <li>
+    <li className={className}>
       <Link
         href={href}
         // Every one of these is this same page, rendered fresh on each
         // request. There is nothing to fetch ahead of the click.
         prefetch={false}
         aria-current={current ? 'true' : undefined}
-        className={`block rounded-sm border px-2 py-0.5 text-sm font-medium focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink ${tone}`}
+        className={`block rounded-full px-3 py-1 text-[0.9375rem] font-medium focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink ${tone}`}
       >
         {children}
       </Link>
@@ -130,7 +144,7 @@ function FilterLink({
 // the word, so the link is "Found 2 postings", not just "Found 2".
 function Count({ value }: { value: number }) {
   return (
-    <span className="font-normal tabular-nums opacity-70">
+    <span className="font-normal tabular-nums">
       {value}
       <span className="sr-only">{value === 1 ? ' posting' : ' postings'}</span>
     </span>

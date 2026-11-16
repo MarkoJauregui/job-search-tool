@@ -1,14 +1,25 @@
 @import 'tailwindcss';
 
-/* The palette. Light by default, dark when the system is. */
+/* The palette: navy ink on near-white, with celeste (Argentina's sky blue)
+   for what's chosen or in play. Light by default, dark when the system is. */
 :root {
   color-scheme: light dark;
-  --page: #f5f7f8;
-  --ink: #16202e;
-  --muted: #5a6677;
-  --line: #d9dee4;
-  /* The highlighter stroke behind a score. */
-  --marker: #ffe14d;
+  --page: #fbfcfe;
+  --ink: #152238;
+  --muted: #5d6a80;
+  --line: #e1e7f0;
+  --row-hover: #f3f6fb;
+  /* Celeste, soft: the filter in use and the postings in play. */
+  --soft: #dcebf9;
+  /* The score boxes, by band. The darker, the better the fit. */
+  --score-strong: #1d3f73;
+  --score-strong-ink: #ffffff;
+  --score-good: #3f74b3;
+  --score-good-ink: #ffffff;
+  --score-stretch: #d6e6f6;
+  --score-stretch-ink: #152238;
+  --score-poor: #eceff4;
+  --score-poor-ink: #5d6a80;
   --fit-good: #1f8a5b;
   --fit-stretch: #c98a00;
   --fit-off: #c2452d;
@@ -17,11 +28,21 @@
 
 @media (prefers-color-scheme: dark) {
   :root {
-    --page: #12171e;
-    --ink: #e9edf2;
-    --muted: #9aa6b5;
-    --line: #2a3340;
-    --marker: #6b5800;
+    --page: #0e1420;
+    --ink: #e6ecf5;
+    --muted: #93a1b5;
+    --line: #23304a;
+    --row-hover: #131b2a;
+    --soft: #1f3654;
+    /* On the dark page the best box is the brightest. */
+    --score-strong: #8cc2f0;
+    --score-strong-ink: #0e1420;
+    --score-good: #3d6fa8;
+    --score-good-ink: #ffffff;
+    --score-stretch: #1f3654;
+    --score-stretch-ink: #d6e8fa;
+    --score-poor: #182234;
+    --score-poor-ink: #93a1b5;
     --fit-good: #4cc38a;
     --fit-stretch: #e3b341;
     --fit-off: #f0715b;
@@ -36,11 +57,27 @@
   --color-ink: var(--ink);
   --color-muted: var(--muted);
   --color-line: var(--line);
-  --color-marker: var(--marker);
+  --color-row-hover: var(--row-hover);
+  --color-soft: var(--soft);
+  --color-score-strong: var(--score-strong);
+  --color-score-strong-ink: var(--score-strong-ink);
+  --color-score-good: var(--score-good);
+  --color-score-good-ink: var(--score-good-ink);
+  --color-score-stretch: var(--score-stretch);
+  --color-score-stretch-ink: var(--score-stretch-ink);
+  --color-score-poor: var(--score-poor);
+  --color-score-poor-ink: var(--score-poor-ink);
   --color-fit-good: var(--fit-good);
   --color-fit-stretch: var(--fit-stretch);
   --color-fit-off: var(--fit-off);
   --color-fit-unclear: var(--fit-unclear);
-  /* Fonts the system already has, so nothing is fetched from a font service. */
-  --font-sans: 'Avenir Next', 'Segoe UI', system-ui, sans-serif;
+  /* Archivo, served from this app (next/font in layout.tsx). Its width axis
+     sets the headline and the scores wider than the text. */
+  --font-sans:
+    var(--font-archivo), 'Avenir Next', 'Segoe UI', system-ui, sans-serif;
+}
+
+::selection {
+  background-color: var(--soft);
+  color: var(--ink);
 }

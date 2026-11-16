@@ -2,7 +2,7 @@ import type { Metadata } from 'next';
 import Link from 'next/link';
 import { connection } from 'next/server';
 import { PostingFilters } from '@/components/posting-filters';
-import { ScoredPostingsTable } from '@/components/scored-postings-table';
+import { ScoredPostingsList } from '@/components/scored-postings-list';
 import { filtersHref, parseFilters, type Filters } from '@/lib/filters';
 import { APP_NAME, STATUS_LABELS } from '@/lib/labels';
 import { loadScoredPostings, type ScoredPosting } from '@/lib/scored-postings';
@@ -34,12 +34,19 @@ export default async function Home({ searchParams }: PageProps<'/'>) {
   const result = await loadScoredPostings();
 
   return (
-    <main className="mx-auto max-w-5xl px-5 py-10 sm:px-8 sm:py-14">
-      <h1 className="text-3xl font-semibold tracking-tight">Scored postings</h1>
+    <main className="mx-auto max-w-6xl px-6 py-12 sm:px-10 sm:py-16">
+      {/* Archivo's wide end, at a heavy weight: the one place the page
+          raises its voice besides the score boxes. */}
+      <h1 className="text-[2.25rem] leading-[1.05] font-[780] tracking-[-0.02em] font-stretch-[118%] sm:text-[2.75rem]">
+        Scored postings
+      </h1>
       {result.ok ? (
         <RankedList postings={result.postings} filters={filters} />
       ) : (
-        <p role="alert" className="mt-3 max-w-prose">
+        <p
+          role="alert"
+          className="mt-8 max-w-prose border-l-4 border-fit-off bg-row-hover py-3 pr-4 pl-4"
+        >
           {result.problem}
         </p>
       )}
@@ -56,7 +63,7 @@ function RankedList({
 }) {
   if (postings.length === 0) {
     return (
-      <p className="mt-3 max-w-prose text-muted">
+      <p className="mt-8 max-w-prose text-muted">
         No scored postings yet. Pull jobs with &quot;pnpm ingest&quot;, then
         score them with &quot;pnpm score&quot;.
       </p>
@@ -77,11 +84,11 @@ function RankedList({
       <PostingFilters filters={filters} scoredEnough={scoredEnough} />
       {/* <output>, so a screen reader reads the new count when a filter
           changes, or when a posting leaves the list after a status change. */}
-      <output className="mt-6 block text-muted">
+      <output className="mt-10 block text-[0.9375rem] text-muted">
         {summary(shown.length, postings.length, filters)}
       </output>
       {shown.length === 0 ? (
-        <p className="mt-2">
+        <p className="mt-3">
           <Link
             href={filtersHref({ status: null, minScore: null })}
             prefetch={false}
@@ -91,7 +98,7 @@ function RankedList({
           </Link>
         </p>
       ) : (
-        <ScoredPostingsTable postings={shown} />
+        <ScoredPostingsList postings={shown} />
       )}
     </>
   );
