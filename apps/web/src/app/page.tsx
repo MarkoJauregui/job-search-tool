@@ -1,21 +1,43 @@
+import type { Metadata } from 'next';
+import Link from 'next/link';
 import { connection } from 'next/server';
+import { PostingFilters } from '@/components/posting-filters';
 import { ScoredPostingsTable } from '@/components/scored-postings-table';
+import { filtersHref, parseFilters, type Filters } from '@/lib/filters';
+import { APP_NAME, STATUS_LABELS } from '@/lib/labels';
 import { loadScoredPostings, type ScoredPosting } from '@/lib/scored-postings';
+
+// The tab title names the filtered view, "Applied · Score 60+ · Job search",
+// so a bookmark or an entry in the Back menu says which view it is. It's
+// built whole here: a title.template in the root layout wouldn't reach this
+// page, since both are the same route segment.
+export async function generateMetadata({
+  searchParams,
+}: PageProps<'/'>): Promise<Metadata> {
+  const { status, minScore } = parseFilters(await searchParams);
+  const view: string[] = [];
+  if (status) view.push(STATUS_LABELS[status]);
+  if (minScore) view.push(`Score ${minScore}+`);
+  // Nothing filtered: the layout's title stays.
+  return view.length > 0 ? { title: [...view, APP_NAME].join(' · ') } : {};
+}
 
 // The ranked list. A Server Component: it asks the API on the server for
 // every page load and sends finished HTML, so the browser never calls the API.
-export default async function Home() {
-  // Render on every request, whatever happens below. Without this, a build
-  // with no API_URL never reaches the fetch, so Next saves the error message
-  // as a static page and keeps serving it after .env is fixed.
+export default async function Home({ searchParams }: PageProps<'/'>) {
+  // Render on every request, whatever happens below. Reading searchParams
+  // does that too, but this says it on purpose: as a static page, a build
+  // with no API_URL would save the error message and keep serving it after
+  // .env is fixed.
   await connection();
+  const filters = parseFilters(await searchParams);
   const result = await loadScoredPostings();
 
   return (
     <main className="mx-auto max-w-5xl px-5 py-10 sm:px-8 sm:py-14">
       <h1 className="text-3xl font-semibold tracking-tight">Scored postings</h1>
       {result.ok ? (
-        <RankedList postings={result.postings} />
+        <RankedList postings={result.postings} filters={filters} />
       ) : (
         <p role="alert" className="mt-3 max-w-prose">
           {result.problem}
@@ -25,7 +47,13 @@ export default async function Home() {
   );
 }
 
-function RankedList({ postings }: { postings: ScoredPosting[] }) {
+function RankedList({
+  postings,
+  filters,
+}: {
+  postings: ScoredPosting[];
+  filters: Filters;
+}) {
   if (postings.length === 0) {
     return (
       <p className="mt-3 max-w-prose text-muted">
@@ -35,12 +63,52 @@ function RankedList({ postings }: { postings: ScoredPosting[] }) {
     );
   }
 
-  const count =
-    postings.length === 1 ? '1 posting' : `${postings.length} postings`;
+  // The API sends every scored posting, and the filtering happens here, on
+  // the server. In two steps, because the status links need the first one.
+  const scoredEnough = postings.filter(
+    ({ latestScore }) => latestScore.score >= (filters.minScore ?? 0),
+  );
+  const shown = filters.status
+    ? scoredEnough.filter(({ status }) => status === filters.status)
+    : scoredEnough;
+
   return (
     <>
-      <p className="mt-3 text-muted">{count}, best score first.</p>
-      <ScoredPostingsTable postings={postings} />
+      <PostingFilters filters={filters} scoredEnough={scoredEnough} />
+      {/* <output>, so a screen reader reads the new count when a filter
+          changes, or when a posting leaves the list after a status change. */}
+      <output className="mt-6 block text-muted">
+        {summary(shown.length, postings.length, filters)}
+      </output>
+      {shown.length === 0 ? (
+        <p className="mt-2">
+          <Link
+            href={filtersHref({ status: null, minScore: null })}
+            prefetch={false}
+            className="rounded-sm font-medium underline underline-offset-4 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink"
+          >
+            Clear filters
+          </Link>
+        </p>
+      ) : (
+        <ScoredPostingsTable postings={shown} />
+      )}
     </>
   );
+}
+
+// One line on what the list below holds.
+function summary(shown: number, total: number, filters: Filters): string {
+  const wanted: string[] = [];
+  if (filters.status) {
+    wanted.push(`the status ${STATUS_LABELS[filters.status]}`);
+  }
+  if (filters.minScore) {
+    wanted.push(`a score of ${filters.minScore} or more`);
+  }
+
+  const all = total === 1 ? '1 posting' : `${total} postings`;
+  if (wanted.length === 0) return `${all}, best score first.`;
+  if (shown === 0) return `No posting has ${wanted.join(' and ')}.`;
+  return `Showing ${shown} of ${all}, best score first.`;
 }

@@ -63,7 +63,7 @@ I built this to run my own job search. Today it's a Nest.js API with Postgres, a
 | Store | ✅ | Postgres with Prisma. Running an ingest twice never duplicates a posting |
 | Score | ✅ | Claude returns a score, reasons and gaps as structured output |
 | Track | ✅ | A pipeline status per posting, with notes and a dated history |
-| UI | 🚧 | Next.js dashboard. The ranked list is in, and each row's status can be set from it. Filters, posting detail and the pipeline board are next |
+| UI | 🚧 | Next.js dashboard. The ranked list is in, with filters by status and minimum score, and each row's status can be set from it. Posting detail and the pipeline board are next |
 
 ## Quick start
 
@@ -89,7 +89,7 @@ pnpm ingest
 curl localhost:3001/postings
 ```
 
-Then open [localhost:3000](http://localhost:3000) for the ranked list.
+Then open [localhost:3000](http://localhost:3000) for the ranked list. The links above it filter by status and by minimum score. The filters are part of the address (`/?status=applied&minScore=60`), so a filtered view can be reloaded or bookmarked.
 
 The API and the dashboard only answer on this machine (localhost), since they show where I applied and have no auth yet.
 
@@ -208,8 +208,8 @@ apps/api
 apps/web
 ├── src/
 │   ├── app/         pages, and the Server Action that saves a status
-│   ├── components/  the table and the status dropdown
-│   └── lib/         the API call, checked with zod, and display labels
+│   ├── components/  the table, the filters and the status dropdown
+│   └── lib/         the API call, checked with zod, the filters and display labels
 └── test/            a stand-in for the API, used by the tests
 docker-compose.yml   Postgres 18
 ```
@@ -224,6 +224,7 @@ docker-compose.yml   Postgres 18
 - **History is kept by day.** A status change stores the day it happened, so an application sent last week can be logged today.
 - **The browser never calls the API.** Dashboard pages fetch on the server and send finished HTML, and a status change goes through a Server Action, which also runs on the server. The API's address stays out of the browser, and the API needs no CORS setup.
 - **A status can't be saved twice by accident.** The dropdown turns itself off while a change is being saved.
+- **A filter is an address.** The ranked list's filters are plain links, so Back and reload work and no filter code runs in the browser. A value the address shouldn't have is ignored. A posting whose status changes leaves a list it no longer matches, so the list always shows what its address says.
 - **Tests never touch real data.** The e2e tests run on a separate database, and they refuse to wipe one whose name doesn't end in `_test`.
 
 ## Sources and terms
@@ -268,7 +269,8 @@ docker compose down -v
 
 - [x] Dashboard: the ranked list
 - [x] Dashboard: set a posting's status from the list
-- [ ] Dashboard: filters, posting detail and a pipeline board
+- [x] Dashboard: filter the list by status and minimum score
+- [ ] Dashboard: posting detail and a pipeline board
 - [ ] Docker Compose for the whole stack, and CI on every pull request
 - [ ] Evals: label postings by hand and measure how often Claude agrees
 - [ ] Deploy it, with auth in front of the API

@@ -19,6 +19,9 @@ export const STATUS_LABELS: Record<PipelineStatus, string> = {
   rejected: 'Rejected',
 };
 
+// The app's name, at the end of every tab title.
+export const APP_NAME = 'Job search';
+
 // Where the job is, in one line. Sources differ: Get on Board already writes
 // "Remote (Brazil, Argentina)", Ashby sends "Americas" and "Remote" apart.
 export function placeLabel({

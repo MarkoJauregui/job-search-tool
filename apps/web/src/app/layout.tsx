@@ -1,8 +1,9 @@
 import type { Metadata } from 'next';
+import { APP_NAME } from '@/lib/labels';
 import './globals.css';
 
 export const metadata: Metadata = {
-  title: 'Job search',
+  title: APP_NAME,
   description: 'Scored job postings and where each one stands.',
 };
 
