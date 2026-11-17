@@ -34,12 +34,24 @@ function parseMinScore(value: Query[string]): number | null {
   return minScore >= 1 && minScore <= 100 ? minScore : null;
 }
 
-// The address of the list with these filters. Only a filter in use gets into
-// the query string, so there is one address for each view.
-export function filtersHref({ status, minScore }: Filters): string {
+// The filters as the end of an address: "?status=applied&minScore=60", or
+// nothing. Only a filter in use gets in, so there is one address per view.
+function filtersQuery({ status, minScore }: Filters): string {
   const query = new URLSearchParams();
   if (status) query.set('status', status);
   if (minScore) query.set('minScore', String(minScore));
   const search = query.toString();
-  return search ? `/?${search}` : '/';
+  return search ? `?${search}` : '';
+}
+
+// The address of the list with these filters.
+export function filtersHref(filters: Filters): string {
+  return `/${filtersQuery(filters)}`;
+}
+
+// The address of one posting's own page. It carries the filters of the list
+// it was opened from, so the page can link back to that same view, even
+// after a reload or in a new tab.
+export function postingHref(postingId: number, filters: Filters): string {
+  return `/postings/${postingId}${filtersQuery(filters)}`;
 }

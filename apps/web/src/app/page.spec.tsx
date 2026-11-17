@@ -113,23 +113,16 @@ describe('Scored postings page', () => {
     );
   });
 
-  it('links each title to the posting, in a new tab', async () => {
+  it("links each title to the posting's own page, in the same tab", async () => {
     apiAnswers([
-      apiRow({
-        posting: {
-          title: 'Full-Stack Developer',
-          url: 'https://jobs.example.com/full-stack',
-        },
-      }),
+      apiRow({ posting: { id: 2106, title: 'Full-Stack Developer' } }),
     ]);
 
     await renderPage();
 
-    const link = screen.getByRole('link', { name: /^Full-Stack Developer/ });
-    expect(link.getAttribute('href')).toBe(
-      'https://jobs.example.com/full-stack',
-    );
-    expect(link.getAttribute('target')).toBe('_blank');
+    const link = screen.getByRole('link', { name: 'Full-Stack Developer' });
+    expect(link.getAttribute('href')).toBe('/postings/2106');
+    expect(link.hasAttribute('target')).toBe(false);
   });
 
   it('says how many postings there are', async () => {
@@ -226,6 +219,17 @@ describe('Scored postings page', () => {
       await renderPage({ status: 'applied', minScore: '60' });
 
       expect(titles()).toEqual(['Full-Stack Developer']);
+    });
+
+    it("carries the filters into each posting's link", async () => {
+      apiHasThreePostings();
+
+      await renderPage({ status: 'applied', minScore: '60' });
+
+      const link = screen.getByRole('link', { name: 'Full-Stack Developer' });
+      expect(link.getAttribute('href')).toBe(
+        '/postings/1?status=applied&minScore=60',
+      );
     });
 
     it('says how many postings match, out of how many', async () => {

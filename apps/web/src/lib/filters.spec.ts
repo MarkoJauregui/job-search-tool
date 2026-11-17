@@ -1,4 +1,4 @@
-import { filtersHref, parseFilters } from './filters';
+import { filtersHref, parseFilters, postingHref } from './filters';
 
 describe('parseFilters', () => {
   it('reads the status and the minimum score from the query string', () => {
@@ -71,6 +71,20 @@ describe('filtersHref', () => {
   it('carries both filters together', () => {
     expect(filtersHref({ status: 'applied', minScore: 60 })).toBe(
       '/?status=applied&minScore=60',
+    );
+  });
+});
+
+describe('postingHref', () => {
+  it("is the posting's own page when nothing is filtered", () => {
+    expect(postingHref(12, { status: null, minScore: null })).toBe(
+      '/postings/12',
+    );
+  });
+
+  it('carries the filters, so the page can link back to the same view', () => {
+    expect(postingHref(12, { status: 'applied', minScore: 60 })).toBe(
+      '/postings/12?status=applied&minScore=60',
     );
   });
 });

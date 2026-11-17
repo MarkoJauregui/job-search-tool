@@ -98,7 +98,7 @@ function RankedList({
           </Link>
         </p>
       ) : (
-        <ScoredPostingsList postings={shown} />
+        <ScoredPostingsList postings={shown} filters={filters} />
       )}
     </>
   );

@@ -1,4 +1,4 @@
-import { placeLabel } from './labels';
+import { placeLabel, seniorityLabel, sourceLabel } from './labels';
 
 describe('placeLabel', () => {
   it('shows the location when there is no workplace type', () => {
@@ -38,5 +38,38 @@ describe('placeLabel', () => {
     expect(placeLabel({ location: null, workplaceType: null })).toBe(
       'Not listed',
     );
+  });
+});
+
+describe('sourceLabel', () => {
+  it.each([
+    ['ashby', 'Ashby'],
+    ['getonboard', 'Get on Board'],
+  ])('writes %s the way the site does', (source, label) => {
+    expect(sourceLabel(source)).toBe(label);
+  });
+
+  it('shows a source it has no name for as the API sent it', () => {
+    expect(sourceLabel('himalayas')).toBe('himalayas');
+  });
+});
+
+describe('seniorityLabel', () => {
+  it.each([
+    ['no_experience', 'No experience'],
+    ['junior', 'Junior'],
+    ['semi_senior', 'Semi-senior'],
+    ['senior', 'Senior'],
+    ['expert', 'Expert'],
+  ])('writes %s in plain words', (seniority, label) => {
+    expect(seniorityLabel(seniority)).toBe(label);
+  });
+
+  it('shows a level it has no words for as the API sent it', () => {
+    expect(seniorityLabel('Mid-level')).toBe('Mid-level');
+  });
+
+  it('says so when the source gives no level', () => {
+    expect(seniorityLabel(null)).toBe('Not listed');
   });
 });

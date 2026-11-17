@@ -63,7 +63,7 @@ I built this to run my own job search. Today it's a Nest.js API with Postgres, a
 | Store | ✅ | Postgres with Prisma. Running an ingest twice never duplicates a posting |
 | Score | ✅ | Claude returns a score, reasons and gaps as structured output |
 | Track | ✅ | A pipeline status per posting, with notes and a dated history |
-| UI | 🚧 | Next.js dashboard. The ranked list is in, with filters by status and minimum score, and each row's status can be set from it. Posting detail and the pipeline board are next |
+| UI | 🚧 | Next.js dashboard. The ranked list is in, with filters by status and minimum score, and each row's status can be set from it. Each posting has its own page, with Claude's reasons and the description. The pipeline board is next |
 
 ## Quick start
 
@@ -185,6 +185,7 @@ pnpm seed:pipeline
 | `GET` | `/health` | Runs a real query against the database. 503 when it's down |
 | `GET` | `/postings` | The newest 100 postings |
 | `GET` | `/postings/scored` | The ranked list: every scored posting, best first, with its pipeline status |
+| `GET` | `/postings/scored/:id` | One scored posting, with its description and Claude's reasons and gaps. 404 when it has no score |
 | `GET` | `/pipeline` | Tracked postings, each with its newest score and history. `?status=` filters |
 | `PATCH` | `/pipeline/:postingId` | Set the status, the notes, or both |
 
@@ -201,14 +202,14 @@ apps/api
 │   ├── health/      GET /health
 │   ├── ingest/      one folder per source: ashby/ and getonboard/
 │   ├── pipeline/    status, notes, history and the seed command
-│   ├── postings/    GET /postings and the upsert that dedupes
+│   ├── postings/    the GET /postings routes and the upsert that dedupes
 │   ├── prisma/      the database connection
 │   └── scoring/     pre-filter, prompt, profile and the Claude client
 └── test/            e2e tests against real Postgres
 apps/web
 ├── src/
 │   ├── app/         pages, and the Server Action that saves a status
-│   ├── components/  the list, the filters and the status dropdown
+│   ├── components/  the list, the filters, the score box and the status dropdown
 │   └── lib/         the API call, checked with zod, the filters and display labels
 └── test/            a stand-in for the API, used by the tests
 docker-compose.yml   Postgres 18
@@ -270,7 +271,8 @@ docker compose down -v
 - [x] Dashboard: the ranked list
 - [x] Dashboard: set a posting's status from the list
 - [x] Dashboard: filter the list by status and minimum score
-- [ ] Dashboard: posting detail and a pipeline board
+- [x] Dashboard: a page for each posting
+- [ ] Dashboard: a pipeline board
 - [ ] Docker Compose for the whole stack, and CI on every pull request
 - [ ] Evals: label postings by hand and measure how often Claude agrees
 - [ ] Deploy it, with auth in front of the API

@@ -1,5 +1,6 @@
-// Test helpers: a row the way GET /postings/scored sends it, and a stand-in
-// for the API so no test needs the real one running.
+// Test helpers: a row the way GET /postings/scored sends it, one posting the
+// way GET /postings/scored/:id sends it, and a stand-in for the API so no
+// test needs the real one running.
 
 export const TEST_API_URL = 'http://127.0.0.1:3001';
 
@@ -33,6 +34,23 @@ export function apiRow(overrides: Partial<ApiRow> = {}): ApiRow {
       ...overrides.latestScore,
     },
   };
+}
+
+// A row, plus what only the posting's own page gets: the description, and
+// Claude's reasons and gaps.
+export function apiPosting(overrides: Partial<ApiRow> = {}): ApiRow {
+  return apiRow({
+    ...overrides,
+    posting: {
+      description: 'Build things with TypeScript.',
+      ...overrides.posting,
+    },
+    latestScore: {
+      reasons: ['Stack matches his core'],
+      gaps: ['Redis'],
+      ...overrides.latestScore,
+    },
+  });
 }
 
 // Makes every fetch answer with this body and status.
