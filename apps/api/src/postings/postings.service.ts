@@ -1,10 +1,13 @@
-import { Injectable } from '@nestjs/common';
+import { Injectable, NotFoundException } from '@nestjs/common';
 import type { JobPosting } from '../generated/prisma/client.js';
 import { STARTING_STATUS } from '../pipeline/pipeline-status.js';
 import { PrismaService } from '../prisma/prisma.service.js';
 import {
+  POSTING_DETAIL_SELECT,
   POSTING_SUMMARY_SELECT,
   type LatestScore,
+  type LatestScoreDetail,
+  type PostingDetail,
   type PostingSummary,
 } from './posting-summary.js';
 
@@ -17,6 +20,15 @@ export interface ScoredPostingView {
   posting: PostingSummary;
   latestScore: LatestScore;
   // "found" until I act on the posting.
+  status: string;
+}
+
+// One scored posting with everything its own page shows, as
+// GET /postings/scored/:id returns it. The same three fields as a row of the
+// ranked list, with more inside `posting` and `latestScore`.
+export interface ScoredPostingDetailView {
+  posting: PostingDetail;
+  latestScore: LatestScoreDetail;
   status: string;
 }
 
@@ -82,6 +94,29 @@ export class PostingsService {
         status: pipelineEntry?.status ?? STARTING_STATUS,
       }))
       .sort((a, b) => b.latestScore.score - a.latestScore.score);
+  }
+
+  // One scored posting, for its own page. A posting with no score is "not
+  // found" here, like in the ranked list: the page is built around the score.
+  async getScored(id: number): Promise<ScoredPostingDetailView> {
+    const row = await this.prisma.jobPosting.findUnique({
+      where: { id },
+      select: {
+        ...POSTING_DETAIL_SELECT,
+        pipelineEntry: { select: { status: true } },
+      },
+    });
+    if (!row) throw new NotFoundException(`Posting ${id} not found`);
+
+    const { scores, pipelineEntry, ...posting } = row;
+    if (scores.length === 0) {
+      throw new NotFoundException(`Posting ${id} has no score yet`);
+    }
+    return {
+      posting,
+      latestScore: scores[0],
+      status: pipelineEntry?.status ?? STARTING_STATUS,
+    };
   }
 
   // Inserts new postings and updates ones we already have, so running a

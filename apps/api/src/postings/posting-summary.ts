@@ -27,3 +27,26 @@ type PostingSummaryRow = Prisma.JobPostingGetPayload<{
 
 export type PostingSummary = Omit<PostingSummaryRow, 'scores'>;
 export type LatestScore = PostingSummaryRow['scores'][number];
+
+// A posting the way its own page shows it: the summary, plus the description
+// and what Claude wrote about the score. GET /postings/scored/:id loads this.
+export const POSTING_DETAIL_SELECT = {
+  ...POSTING_SUMMARY_SELECT,
+  description: true,
+  scores: {
+    ...POSTING_SUMMARY_SELECT.scores,
+    select: {
+      ...POSTING_SUMMARY_SELECT.scores.select,
+      reasons: true,
+      // The skills the posting asks for that my profile doesn't have.
+      gaps: true,
+    },
+  },
+} satisfies Prisma.JobPostingSelect;
+
+type PostingDetailRow = Prisma.JobPostingGetPayload<{
+  select: typeof POSTING_DETAIL_SELECT;
+}>;
+
+export type PostingDetail = Omit<PostingDetailRow, 'scores'>;
+export type LatestScoreDetail = PostingDetailRow['scores'][number];

@@ -1,6 +1,12 @@
-import { Controller, Get } from '@nestjs/common';
+import { Controller, Get, Param } from '@nestjs/common';
+import { ZodValidationPipe } from '../common/zod-validation.pipe.js';
 import type { JobPosting } from '../generated/prisma/client.js';
-import { PostingsService, type ScoredPostingView } from './postings.service.js';
+import { postingIdSchema } from '../pipeline/pipeline.schema.js';
+import {
+  PostingsService,
+  type ScoredPostingDetailView,
+  type ScoredPostingView,
+} from './postings.service.js';
 
 @Controller('postings')
 export class PostingsController {
@@ -16,5 +22,14 @@ export class PostingsController {
   @Get('scored')
   listScored(): Promise<ScoredPostingView[]> {
     return this.postings.listScored();
+  }
+
+  // GET /postings/scored/408   one scored posting, with its description and
+  // Claude's reasons. 404 when there's no such posting or it has no score.
+  @Get('scored/:id')
+  getScored(
+    @Param('id', new ZodValidationPipe(postingIdSchema)) id: number,
+  ): Promise<ScoredPostingDetailView> {
+    return this.postings.getScored(id);
   }
 }
