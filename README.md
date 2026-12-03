@@ -285,4 +285,4 @@ docker compose down -v
 
 ## License
 
-None yet. This is a personal project.
+[MIT](LICENSE).
