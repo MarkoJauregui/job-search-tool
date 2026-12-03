@@ -19,11 +19,11 @@
 ![pnpm 10](https://img.shields.io/badge/pnpm-10-F69220?logo=pnpm&logoColor=white)
 ![Scored by Claude](https://img.shields.io/badge/scored_by-Claude-D97757?logo=claude&logoColor=white)
 
-[How it works](#how-it-works) · [Quick start](#quick-start) · [Commands](#commands) · [Decisions](#decisions-worth-knowing) · [Usage guide](docs/usage.md) · [Roadmap](#roadmap)
+[How it works](#how-it-works) · [Quick start](#quick-start) · [Commands](#commands) · [Decisions](#decisions-worth-knowing) · [Usage guide](docs/usage.md)
 
 </div>
 
-I built this to run my own job search. It's a Nest.js API on Postgres with a Next.js dashboard. The API side is done: ingest, scoring and tracking. The dashboard has the ranked list, filters and a page for each posting. A pipeline board is next.
+I built this to run my own job search. It's a Nest.js API on Postgres with a Next.js dashboard. The API side is done: ingest, scoring and tracking. The dashboard has the ranked list, filters and a page for each posting. Next: a pipeline board, CI on every pull request, and evals that measure how often Claude agrees with my own labels.
 
 ## How it works
 
@@ -135,14 +135,6 @@ I checked each source's terms before adding it.
 - **Ashby:** the [public job posting API](https://developers.ashbyhq.com/docs/public-job-posting-api). No key needed.
 - **Get on Board:** the [public API](https://www.getonbrd.com/api-doc.html), open to anyone. No key needed.
 - **LinkedIn:** not scraped.
-
-## Roadmap
-
-- [ ] Dashboard: a pipeline board
-- [ ] Docker Compose for the whole stack, and CI on every pull request
-- [ ] Evals: label postings by hand and measure how often Claude agrees
-- [ ] Deploy it, with auth in front of the API
-- [ ] Add a job by hand from its link
 
 ## License
 
