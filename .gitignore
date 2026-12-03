@@ -20,3 +20,7 @@ apps/api/src/generated/
 # committed.
 apps/api/seed/*.json
 !apps/api/seed/*.example.json
+
+# My real profile, sent to Claude by `pnpm score`. Only the example gets
+# committed.
+apps/api/src/scoring/profile.md

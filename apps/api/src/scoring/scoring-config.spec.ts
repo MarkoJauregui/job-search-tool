@@ -8,7 +8,7 @@ import {
 } from './scoring-config.js';
 import {
   buildPostingMessage,
-  SYSTEM_PROMPT,
+  buildSystemPrompt,
   type PostingToScore,
 } from './scoring-prompt.js';
 
@@ -21,14 +21,18 @@ const examplePosting: PostingToScore = {
   description: 'Build things.',
 };
 
-// A short hash of everything Claude sees, plus the settings that change how
-// it answers. The schema is the one the SDK actually sends, descriptions
-// included, so an SDK upgrade that changes what Claude is shown trips this too.
+// A short hash of everything Claude sees except the profile, plus the settings
+// that change how it answers. The schema is the one the SDK actually sends,
+// descriptions included, so an SDK upgrade that changes what Claude is shown
+// trips this too.
+//
+// profile.md is git-ignored and different on every machine, so a placeholder
+// stands in for it. An edit to the profile doesn't trip this.
 function scoringFingerprint(): string {
   const inputs = [
     SCORING_MODEL,
     SCORING_EFFORT,
-    SYSTEM_PROMPT,
+    buildSystemPrompt('The profile goes here.'),
     buildPostingMessage(examplePosting),
     betaZodOutputFormat(scoreOutputSchema).schema,
   ];
@@ -50,7 +54,7 @@ describe('PROMPT_VERSION', () => {
     }).toMatchInlineSnapshot(`
       {
         "PROMPT_VERSION": "v1",
-        "fingerprint": "0d289e40187d",
+        "fingerprint": "752ad1742b63",
       }
     `);
   });

@@ -2,6 +2,7 @@ import { Injectable } from '@nestjs/common';
 import { PrismaService } from '../prisma/prisma.service.js';
 import { ClaudeSetupError } from './claude.client.js';
 import { passesPrefilter } from './prefilter.js';
+import { ProfileSetupError } from './profile-file.js';
 import { ScorerService } from './scorer.service.js';
 import { MAX_POSTINGS_PER_RUN, PROMPT_VERSION } from './scoring-config.js';
 import {
@@ -105,7 +106,12 @@ export class ScoringService {
       } catch (thrown) {
         // Same failure coming for every posting: stop. Scores saved so far
         // stay saved.
-        if (thrown instanceof ClaudeSetupError) throw thrown;
+        if (
+          thrown instanceof ClaudeSetupError ||
+          thrown instanceof ProfileSetupError
+        ) {
+          throw thrown;
+        }
         // API or database error. Unlike a bad reply, nothing was billed,
         // except when the save failed after Claude answered.
         error = thrown instanceof Error ? thrown.message : String(thrown);

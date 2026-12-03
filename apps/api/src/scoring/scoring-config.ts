@@ -5,7 +5,8 @@
 // - the response schema, descriptions included (score-output.ts)
 // `pnpm score` skips postings that already have a score for the current
 // version, so without a bump nothing gets rescored. scoring-config.spec.ts
-// fails when any of these change, as a reminder.
+// fails when any of these change, as a reminder. All but profile.md: it's
+// git-ignored, so no test can see it change.
 export const PROMPT_VERSION = 'v1';
 
 export const SCORING_MODEL = 'claude-opus-5-5';

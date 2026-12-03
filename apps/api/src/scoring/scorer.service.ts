@@ -5,9 +5,10 @@ import {
   ScoreOutputError,
   type ScoreOutput,
 } from './score-output.js';
+import { ProfileFile } from './profile-file.js';
 import {
   buildPostingMessage,
-  SYSTEM_PROMPT,
+  buildSystemPrompt,
   type PostingToScore,
 } from './scoring-prompt.js';
 import type { TokenUsage } from './usage.js';
@@ -24,12 +25,16 @@ export type ScoreAttempt =
 // what to score and saves the results.
 @Injectable()
 export class ScorerService {
-  constructor(private readonly claude: ClaudeClient) {}
+  constructor(
+    private readonly claude: ClaudeClient,
+    private readonly profile: ProfileFile,
+  ) {}
 
   // Network and API errors (timeouts, a bad key) are thrown, not returned.
+  // So is a missing profile, before Claude is called.
   async score(posting: PostingToScore): Promise<ScoreAttempt> {
     const reply = await this.claude.complete(
-      SYSTEM_PROMPT,
+      buildSystemPrompt(this.profile.read()),
       buildPostingMessage(posting),
     );
     const { usage } = reply;

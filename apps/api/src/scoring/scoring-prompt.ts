@@ -1,4 +1,3 @@
-import { readFileSync } from 'node:fs';
 import type { JobPosting } from '../generated/prisma/client.js';
 
 // The posting fields Claude sees.
@@ -10,15 +9,14 @@ export type PostingToScore = Pick<
 // Changing anything in this file changes what a score means: bump
 // PROMPT_VERSION in scoring-config.ts.
 
-// profile.md sits next to this file in src/ and in dist/ (nest-cli.json copies
-// it), so a path relative to this module works in both.
-const profile = readFileSync(new URL('./profile.md', import.meta.url), 'utf8')
-  .replace(/<!--[\s\S]*?-->/g, '')
-  .trim();
-
-// The same for every posting, so it's cached after the first call
-// (claude.client.ts) and later calls pay a fraction for it.
-export const SYSTEM_PROMPT = `You score job postings for one candidate, Marko. His profile is below. For each posting, judge how well it fits what he is looking for and what he can do today, and fill in every field of the response schema.
+// `profileText` is the text of profile.md (profile-file.ts reads it). Its HTML
+// comments are notes for whoever edits the file, so Claude doesn't get them.
+//
+// The result is the same for every posting, so it's cached after the first
+// call (claude.client.ts) and later calls pay a fraction for it.
+export function buildSystemPrompt(profileText: string): string {
+  const profile = profileText.replace(/<!--[\s\S]*?-->/g, '').trim();
+  return `You score job postings for one candidate, Marko. His profile is below. For each posting, judge how well it fits what he is looking for and what he can do today, and fill in every field of the response schema.
 
 Score bands:
 - 80-100: strong fit. His level, his stack, real backend work, and he can work it from Argentina. Worth applying.
@@ -35,6 +33,7 @@ Rules:
 <candidate_profile>
 ${profile}
 </candidate_profile>`;
+}
 
 export function buildPostingMessage(posting: PostingToScore): string {
   const locations =

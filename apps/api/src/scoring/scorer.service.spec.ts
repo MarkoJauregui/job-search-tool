@@ -1,4 +1,5 @@
 import type { ClaudeClient, ClaudeReply } from './claude.client.js';
+import { ProfileFile, ProfileSetupError } from './profile-file.js';
 import { ScorerService, type PostingToScore } from './scorer.service.js';
 import type { TokenUsage } from './usage.js';
 
@@ -42,11 +43,32 @@ class FakeClaude implements Pick<ClaudeClient, 'complete'> {
   }
 }
 
+const profileText = `<!-- A note for whoever edits the file. -->
+
+# Candidate profile
+
+## Skills he can defend
+
+TypeScript and PostgreSQL.
+`;
+
+// Stands in for profile.md, which is git-ignored and may not be on disk.
+class FakeProfile extends ProfileFile {
+  missing = false;
+
+  override read(): string {
+    if (this.missing) throw new ProfileSetupError("Can't read profile.md");
+    return profileText;
+  }
+}
+
 function scorerWith(reply: Partial<ClaudeReply> = {}) {
   const claude = new FakeClaude(reply);
+  const profile = new FakeProfile();
   return {
     claude,
-    scorer: new ScorerService(claude as unknown as ClaudeClient),
+    profile,
+    scorer: new ScorerService(claude as unknown as ClaudeClient, profile),
   };
 }
 
@@ -67,13 +89,24 @@ describe('ScorerService', () => {
 
     const [{ system, user }] = claude.calls;
     expect(system).toContain('<candidate_profile>');
-    expect(system).toContain('Skills he can defend');
+    expect(system).toContain(
+      '<candidate_profile>\n# Candidate profile\n\n## Skills he can defend\n\nTypeScript and PostgreSQL.\n</candidate_profile>',
+    );
     // The profile's HTML comment is for humans, not Claude.
     expect(system).not.toContain('<!--');
+    expect(system).not.toContain('A note for whoever edits the file.');
     expect(user).toMatch(/^<job_posting>[\s\S]*<\/job_posting>$/);
     expect(user).toContain('Title: Software Engineer - Auth');
     expect(user).toContain('Locations: Remote, Global');
     expect(user).toContain('Build auth with TypeScript and Postgres.');
+  });
+
+  it('throws without calling Claude when the profile is missing', async () => {
+    const { scorer, claude, profile } = scorerWith();
+    profile.missing = true;
+
+    await expect(scorer.score(posting)).rejects.toThrow(ProfileSetupError);
+    expect(claude.calls).toEqual([]);
   });
 
   it('says so when the posting has no location or description', async () => {

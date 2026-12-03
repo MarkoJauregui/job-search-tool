@@ -2,6 +2,7 @@ import { NestFactory } from '@nestjs/core';
 import { parseArgs } from 'node:util';
 import { AppModule } from '../app.module.js';
 import { ClaudeSetupError } from './claude.client.js';
+import { ProfileSetupError } from './profile-file.js';
 import { MAX_POSTINGS_PER_RUN, PROMPT_VERSION } from './scoring-config.js';
 import { ScoringService } from './scoring.service.js';
 
@@ -73,8 +74,11 @@ try {
     if (summary.failed.length > 0) process.exitCode = 1;
   }
 } catch (error) {
-  // A missing or wrong key gets one line, not a stack trace.
-  if (!(error instanceof ClaudeSetupError)) throw error;
+  // A missing or wrong key, or a missing profile, gets one line, not a stack
+  // trace.
+  const isSetupProblem =
+    error instanceof ClaudeSetupError || error instanceof ProfileSetupError;
+  if (!isSetupProblem) throw error;
   console.error(error.message);
   process.exitCode = 1;
 } finally {

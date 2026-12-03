@@ -74,6 +74,7 @@ pnpm install
 cp .env.example .env
 cp apps/api/.env.example apps/api/.env
 cp apps/web/.env.example apps/web/.env
+cp apps/api/src/scoring/profile.example.md apps/api/src/scoring/profile.md
 
 pnpm db:up        # Postgres on port 5433, data kept in a Docker volume
 pnpm db:migrate   # apply migrations and generate the Prisma client
@@ -81,7 +82,9 @@ pnpm dev          # API on port 3001, with reload on save
 pnpm dev:web      # dashboard on port 3000, in a second terminal
 ```
 
-Check it, then pull some jobs:
+`profile.md` is the candidate Claude scores postings for. The example is about an invented one, so replace it with your own before running `pnpm score`. The file is git-ignored.
+
+Check the API, then pull some jobs:
 
 ```bash
 curl localhost:3001/health
@@ -135,7 +138,9 @@ pnpm ingest:getonboard   # the categories in apps/api/src/ingest/getonboard/geto
 
 ## Score postings with Claude
 
-Needs `ANTHROPIC_API_KEY` in `apps/api/.env`. Postings first go through a cheap filter on title, seniority and location (`apps/api/src/scoring/prefilter-rules.ts`). Seniority is the level the source gives the job. Only Get on Board has one, and `senior` and `expert` are dropped. A posting with no description is dropped too, since Claude would have nothing to read. The ones that pass are scored against `apps/api/src/scoring/profile.md`, newest first, and saved to `job_scores`:
+Needs `ANTHROPIC_API_KEY` in `apps/api/.env`, and a profile in `apps/api/src/scoring/profile.md`. That file is git-ignored, because it describes a real person. Copy `profile.example.md` from the same folder and fill it in. Without it, `pnpm score` stops with a message that says so, before any Claude call.
+
+Postings first go through a cheap filter on title, seniority and location (`apps/api/src/scoring/prefilter-rules.ts`). Seniority is the level the source gives the job. Only Get on Board has one, and `senior` and `expert` are dropped. A posting with no description is dropped too, since Claude would have nothing to read. The ones that pass are scored against the profile, newest first, and saved to `job_scores`:
 
 ```bash
 pnpm score --dry-run   # what would be scored, no Claude calls
@@ -204,7 +209,7 @@ apps/api
 │   ├── pipeline/    status, notes, history and the seed command
 │   ├── postings/    the GET /postings routes and the upsert that dedupes
 │   ├── prisma/      the database connection
-│   └── scoring/     pre-filter, prompt, profile and the Claude client
+│   └── scoring/     pre-filter, prompt, example profile and the Claude client
 └── test/            e2e tests against real Postgres
 apps/web
 ├── src/
@@ -221,7 +226,7 @@ docker-compose.yml   Postgres 18
 - **Reruns are safe.** Postings dedupe on `(source, externalId)`. A second ingest updates what's there, and it only overwrites the columns the source owns.
 - **One failure doesn't stop a run.** A bad job is skipped and logged. A failed board, or a whole failed source, shows up as a row with its error while the others finish.
 - **Cheap rules first, Claude second.** The pre-filter costs nothing and drops most postings. Only the ones that pass are paid for.
-- **Scores are versioned.** Each score is saved with its prompt version. A test fails when anything that shapes a score changes, as a reminder to bump the version.
+- **Scores are versioned.** Each score is saved with its prompt version. A test fails when the model, the prompt or the response schema changes, as a reminder to bump the version. It can't see the profile, which is git-ignored, so that bump is by hand.
 - **History is kept by day.** A status change stores the day it happened, so an application sent last week can be logged today.
 - **The browser never calls the API.** Dashboard pages fetch on the server and send finished HTML, and a status change goes through a Server Action, which also runs on the server. The API's address stays out of the browser, and the API needs no CORS setup.
 - **A status can't be saved twice by accident.** The dropdown turns itself off while a change is being saved.

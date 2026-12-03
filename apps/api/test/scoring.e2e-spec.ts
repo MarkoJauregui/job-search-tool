@@ -6,6 +6,7 @@ import {
   ClaudeSetupError,
   type ClaudeReply,
 } from '../src/scoring/claude.client.js';
+import { ProfileFile, ProfileSetupError } from '../src/scoring/profile-file.js';
 import {
   MAX_POSTINGS_PER_RUN,
   PROMPT_VERSION,
@@ -52,8 +53,20 @@ class FakeClaudeClient implements Pick<ClaudeClient, 'complete'> {
   }
 }
 
+// Stands in for profile.md, which is git-ignored and may not be on disk.
+class FakeProfileFile extends ProfileFile {
+  // Set to make every read fail the way a missing file would.
+  missing = false;
+
+  override read(): string {
+    if (this.missing) throw new ProfileSetupError("Can't read profile.md");
+    return 'A candidate made up for the tests.';
+  }
+}
+
 describe('ScoringService', () => {
   const fakeClaude = new FakeClaudeClient();
+  const fakeProfile = new FakeProfileFile();
   let moduleRef: TestingModule;
   let scoring: ScoringService;
   let prisma: PrismaService;
@@ -62,6 +75,8 @@ describe('ScoringService', () => {
     moduleRef = await Test.createTestingModule({ imports: [AppModule] })
       .overrideProvider(ClaudeClient)
       .useValue(fakeClaude)
+      .overrideProvider(ProfileFile)
+      .useValue(fakeProfile)
       .compile();
     await moduleRef.init();
     scoring = moduleRef.get(ScoringService);
@@ -72,6 +87,7 @@ describe('ScoringService', () => {
     await clearPostings(prisma);
     fakeClaude.calls = 0;
     fakeClaude.setupError = null;
+    fakeProfile.missing = false;
   });
 
   afterAll(async () => {
@@ -247,6 +263,16 @@ describe('ScoringService', () => {
 
     await expect(scoring.run()).rejects.toThrow('ANTHROPIC_API_KEY is not set');
     expect(fakeClaude.calls).toBe(1);
+  });
+
+  it('stops the run before calling Claude when the profile is missing', async () => {
+    await addPosting('Software Engineer 70');
+    await addPosting('Software Engineer 80');
+    fakeProfile.missing = true;
+
+    await expect(scoring.run()).rejects.toThrow(ProfileSetupError);
+    expect(fakeClaude.calls).toBe(0);
+    expect(await prisma.jobScore.count()).toBe(0);
   });
 
   it('scores at most `limit` postings, newest first', async () => {
