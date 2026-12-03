@@ -62,7 +62,7 @@ describe('Posting page', () => {
   it("shows the posting's title, company and score", async () => {
     apiAnswers(
       apiPosting({
-        posting: { title: 'Full-Stack Developer', company: 'Blueworks CRM' },
+        posting: { title: 'Full-Stack Developer', company: 'Acme' },
         latestScore: { score: 77 },
       }),
     );
@@ -70,7 +70,7 @@ describe('Posting page', () => {
     await renderPage();
 
     screen.getByRole('heading', { level: 1, name: 'Full-Stack Developer' });
-    screen.getByText('Blueworks CRM');
+    screen.getByText('Acme');
     // The box says what its number is.
     screen.getByText('Score', { selector: '.sr-only' });
     screen.getByText('77');
@@ -270,12 +270,12 @@ describe('Posting page title', () => {
   it('names the posting and the company', async () => {
     apiAnswers(
       apiPosting({
-        posting: { title: 'Full-Stack Developer', company: 'Blueworks CRM' },
+        posting: { title: 'Full-Stack Developer', company: 'Acme' },
       }),
     );
 
     expect(await metadataFor('2106')).toEqual({
-      title: 'Full-Stack Developer at Blueworks CRM · Job search',
+      title: 'Full-Stack Developer at Acme · Job search',
     });
   });
 

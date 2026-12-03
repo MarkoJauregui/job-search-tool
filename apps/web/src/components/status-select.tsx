@@ -22,7 +22,7 @@ export function StatusSelect({
   saveAction,
 }: {
   postingId: number;
-  // "Software Engineer at Resend". Screen readers hear it with the dropdown.
+  // "Software Engineer at Globex". Screen readers hear it with the dropdown.
   postingName: string;
   // The saved status, from the server.
   status: PipelineStatus;

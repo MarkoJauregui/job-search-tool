@@ -36,7 +36,7 @@ function renderSelect(save: Save, status: PipelineStatus = 'found') {
   const dropdown = (saved: PipelineStatus) => (
     <StatusSelect
       postingId={408}
-      postingName="Software Engineer at Resend"
+      postingName="Software Engineer at Globex"
       status={saved}
       saveAction={save}
     />
@@ -76,7 +76,7 @@ describe('StatusSelect', () => {
     renderSelect(savesFine());
 
     screen.getByRole('combobox', {
-      name: 'Status of Software Engineer at Resend',
+      name: 'Status of Software Engineer at Globex',
     });
   });
 

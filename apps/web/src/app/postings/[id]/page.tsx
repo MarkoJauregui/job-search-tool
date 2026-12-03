@@ -19,7 +19,7 @@ import {
   type ScoredPostingDetail,
 } from '@/lib/scored-postings';
 
-// The tab title names the posting, "Full-Stack Developer at Blueworks CRM ·
+// The tab title names the posting, "Full-Stack Developer at Acme ·
 // Job search", so several postings open in tabs can be told apart.
 export async function generateMetadata({
   params,

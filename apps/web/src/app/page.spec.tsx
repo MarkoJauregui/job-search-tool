@@ -69,7 +69,7 @@ describe('Scored postings page', () => {
     apiAnswers([
       apiRow({
         posting: {
-          company: 'Resend',
+          company: 'Globex',
           location: 'Americas',
           workplaceType: 'Remote',
         },
@@ -81,7 +81,7 @@ describe('Scored postings page', () => {
     await renderPage();
 
     const [row] = postingRows();
-    within(row).getByText('Resend');
+    within(row).getByText('Globex');
     // The box comes first, and says what its number is.
     expect(row.textContent).toMatch(/^Score 60/);
     within(row).getByText('Too senior');
