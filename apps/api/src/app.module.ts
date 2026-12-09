@@ -8,7 +8,6 @@ import { ScoringModule } from './scoring/scoring.module.js';
 
 @Module({
   imports: [
-    // Loads apps/api/.env and makes ConfigService injectable everywhere.
     ConfigModule.forRoot({ isGlobal: true }),
     HealthModule,
     PostingsModule,

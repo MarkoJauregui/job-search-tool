@@ -26,7 +26,6 @@ describe('parseScoreOutput', () => {
     );
   });
 
-  // Each case names the field so the error is easy to trace.
   it.each([
     ['a score above 100', { ...valid, score: 120 }, 'score'],
     ['a negative score', { ...valid, score: -5 }, 'score'],

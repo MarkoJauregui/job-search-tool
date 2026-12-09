@@ -13,20 +13,16 @@ import {
 } from './usage.js';
 
 export interface ScoreRunOptions {
-  // How many postings to score this run. 1 to MAX_POSTINGS_PER_RUN.
   limit?: number;
-  // Pick the postings and report them, without calling Claude.
   dryRun?: boolean;
-  // Called once per posting, for the command's progress output.
   onProgress?: (line: string) => void;
 }
 
 export interface ScoreRunSummary {
   totalPostings: number;
   passedPrefilter: number;
-  // Passed the pre-filter but already have a score for PROMPT_VERSION.
+  // Already scored for the current PROMPT_VERSION.
   alreadyScored: number;
-  // What this run picked to score: newest first, up to the limit.
   selected: { company: string; title: string }[];
   scored: number;
   failed: { postingId: number; title: string; error: string }[];
@@ -34,8 +30,7 @@ export interface ScoreRunSummary {
   estimatedCostUsd: number;
 }
 
-// Decides which postings to score, scores them one at a time, and saves the
-// results. One posting failing doesn't stop the run.
+// One posting failing doesn't stop the run.
 @Injectable()
 export class ScoringService {
   constructor(
@@ -54,7 +49,6 @@ export class ScoringService {
     const postings = await this.prisma.jobPosting.findMany({
       // Newest first, so a capped run spends the budget on fresh jobs.
       orderBy: [{ postedAt: { sort: 'desc', nulls: 'last' } }, { id: 'asc' }],
-      // Only this version's score, if any. Older versions don't count.
       include: {
         scores: {
           where: { promptVersion: PROMPT_VERSION },
@@ -80,8 +74,8 @@ export class ScoringService {
     };
     if (options.dryRun) return summary;
 
-    // One at a time: simpler to follow, and every call after the first reads
-    // the cached system prompt. ~10-20s per posting.
+    // One at a time: simpler, and later calls read the cached system prompt.
+    // ~10-20s per posting.
     for (const [index, posting] of selected.entries()) {
       const label = `[${index + 1}/${selected.length}] ${posting.company}: ${posting.title}`;
       let error: string;
@@ -104,8 +98,7 @@ export class ScoringService {
         }
         error = attempt.error;
       } catch (thrown) {
-        // Same failure coming for every posting: stop. Scores saved so far
-        // stay saved.
+        // Every posting would fail the same way: stop. Saved scores stay.
         if (
           thrown instanceof ClaudeSetupError ||
           thrown instanceof ProfileSetupError
@@ -128,7 +121,6 @@ export class ScoringService {
     return summary;
   }
 
-  // Highest scores for the current prompt version, with their postings.
   topScores(count: number) {
     return this.prisma.jobScore.findMany({
       where: { promptVersion: PROMPT_VERSION },

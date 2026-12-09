@@ -1,7 +1,6 @@
 'use server';
 
-// Server Actions: functions the browser can call, that run here on the
-// server. Next turns each one into a POST endpoint, so the browser still
+// Next turns each Server Action into a POST endpoint, so the browser still
 // never talks to the Nest API itself.
 
 import { refresh } from 'next/cache';
@@ -9,15 +8,12 @@ import { z } from 'zod';
 import { callApi, failed, type Problem } from '@/lib/api';
 import { PIPELINE_STATUSES, type PipelineStatus } from '@/lib/api-values';
 
-// Checked even though the arguments are typed: anything that can reach this
-// app can send the POST by hand, with any values in it.
+// Checked despite the types: anyone can send the POST by hand with any values.
 const statusChangeSchema = z.object({
   postingId: z.int().min(1),
   status: z.enum(PIPELINE_STATUSES),
 });
 
-// Sets one posting's pipeline status. The API dates the change today and
-// starts tracking the posting if it wasn't tracked yet.
 export async function setPipelineStatus(
   postingId: number,
   status: PipelineStatus,
@@ -33,8 +29,8 @@ export async function setPipelineStatus(
     body: JSON.stringify({ status: change.data.status }),
   });
   if (!call.ok) {
-    // The PATCH may have reached the database after all. Retrying is safe:
-    // the API adds no history row when the status is already the one sent.
+    // The PATCH may have been saved anyway. Retrying is safe: the API adds no
+    // history row when the status is unchanged.
     if (call.timedOut) {
       return failed(
         "The API didn't answer in time, so the change may still have been saved. Reload the page to see.",
@@ -53,8 +49,8 @@ export async function setPipelineStatus(
     );
   }
 
-  // Makes Next render the list again and send it back in this same response,
-  // so the page shows what was saved without a second request.
+  // Next re-renders the list and sends it back in this same response, so no
+  // second request is needed.
   refresh();
   return { ok: true };
 }

@@ -1,13 +1,8 @@
 import { z } from 'zod';
 
-// What Claude must send back for each posting. The same schema does two jobs:
-// - The SDK turns it into the JSON schema Claude is constrained to
-//   (claude.client.ts). The descriptions below go to Claude as instructions,
-//   so editing them means bumping PROMPT_VERSION.
-// - parseScoreOutput checks the reply against it, because the API can't
-//   enforce everything. The SDK (1.6.0) moves min/max, length limits and
-//   even the seniorityFit values into descriptions, so they reach Claude as
-//   hints, not rules. A refusal or a cut-off reply may not match at all.
+// The descriptions go to Claude as instructions: editing them means bumping
+// PROMPT_VERSION. parseScoreOutput re-checks replies because the SDK (1.6.0)
+// sends min/max, lengths and enum values as hints, not rules.
 export const scoreOutputSchema = z.strictObject({
   score: z
     .int()

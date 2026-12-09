@@ -13,8 +13,6 @@ import type {
 } from './pipeline.schema.js';
 import { HOME_TIME_ZONE, STARTING_STATUS } from './pipeline-status.js';
 
-// What gets loaded with every entry: the posting as a list shows it, with its
-// newest score, and the history.
 const ENTRY_INCLUDE = {
   jobPosting: { select: POSTING_SUMMARY_SELECT },
   statusChanges: {
@@ -28,7 +26,6 @@ type EntryRow = Prisma.PipelineEntryGetPayload<{
   include: typeof ENTRY_INCLUDE;
 }>;
 
-// One pipeline entry as the API returns it.
 export interface PipelineEntryView {
   status: string;
   notes: string | null;
@@ -70,9 +67,8 @@ export class PipelineService {
     return entries.map(toView);
   }
 
-  // Sets the status, the notes, or both on one posting. The entry is created
-  // the first time. Any status can follow any other, so a stage can be
-  // skipped and a mistake undone.
+  // Any status can follow any other, so a stage can be skipped and a mistake
+  // undone.
   async update(
     postingId: number,
     input: UpdatePipelineInput,

@@ -1,9 +1,6 @@
-// Turns the simple HTML job boards send (paragraphs, lists, bold, headings,
-// the odd table) into plain text: fewer tokens for Claude and nothing to
-// sanitize later. It's a handful of regexes, not an HTML parser, which is
-// enough for this markup and avoids a dependency.
+// Regexes, not an HTML parser: enough for the simple markup job boards send,
+// and no dependency.
 
-// Tags that start or end a line.
 const BLOCK_TAG =
   /<\/?(p|div|h[1-6]|ul|ol|li|tr|table|blockquote|figure)\b[^>]*>/gi;
 
@@ -28,8 +25,7 @@ export function htmlToText(html: string): string {
       .replace(/<br\b[^>]*>/gi, '\n')
       .replace(BLOCK_TAG, '\n')
       .replace(/<\/(td|th)\s*>/gi, ' ')
-      // Whatever tags are left. A "<" that isn't followed by a letter is text,
-      // like "latency < 100 ms".
+      // A "<" not followed by a letter is text, like "latency < 100 ms".
       .replace(/<\/?[a-z][^>]*>/gi, '')
       // After the tags are gone, so "&lt;b&gt;" ends up as the text "<b>".
       // One pass, so "&amp;lt;" becomes "&lt;" and stops there.
@@ -48,6 +44,5 @@ function decodeEntity(entity: string, name: string): string {
   }
   const isHex = name[1] === 'x' || name[1] === 'X';
   const code = Number.parseInt(name.slice(isHex ? 2 : 1), isHex ? 16 : 10);
-  // Not a real character: leave the text as it was.
   return code > 0 && code <= 0x10ffff ? String.fromCodePoint(code) : entity;
 }

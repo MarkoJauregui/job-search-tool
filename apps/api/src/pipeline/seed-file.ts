@@ -2,13 +2,11 @@ import { z } from 'zod';
 import { issueLines } from '../common/zod-issues.js';
 import { calendarDateSchema, MAX_NOTES_LENGTH } from './pipeline.schema.js';
 
-// The file `pnpm seed:pipeline` reads: applications I sent before the tool
-// could track them. It has two lists, because a posting is either already in
-// the database or has to be added by hand.
+// Applications sent before the tool could track them. Two lists, because a
+// posting is either already in the database or has to be added by hand.
 
 const text = z.string().trim().min(1);
 
-// What every application carries, whichever list it's in.
 const application = {
   appliedOn: calendarDateSchema,
   notes: text.max(MAX_NOTES_LENGTH).optional(),

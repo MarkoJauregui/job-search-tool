@@ -11,7 +11,6 @@ export const PIPELINE_STATUSES = [
 
 export type PipelineStatus = (typeof PIPELINE_STATUSES)[number];
 
-// What a posting counts as before it has an entry.
 export const STARTING_STATUS: PipelineStatus = 'found';
 
 // "Today" for a status change is my day, not the server's. A server on UTC

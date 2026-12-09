@@ -59,7 +59,6 @@ describe('passesTitleFilter', () => {
   });
 
   it('matches whole words for word: and short keywords', () => {
-    // "Intern" must not catch "Internal", "Lead" must not catch "Leading".
     expect(passesTitleFilter('Software Engineer, Internal Tools')).toBe(true);
     expect(passesTitleFilter('Software Engineer, Leading Platform')).toBe(true);
   });
@@ -85,8 +84,7 @@ describe('passesSeniorityFilter', () => {
     },
   );
 
-  // Ashby has no seniority field. Those postings are judged by title, then
-  // by Claude.
+  // Ashby has no seniority field.
   it('keeps a posting with no level', () => {
     expect(passesSeniorityFilter(null)).toBe(true);
   });
@@ -113,7 +111,6 @@ describe('passesPrefilter', () => {
     expect(passesPrefilter(posting)).toBe(true);
   });
 
-  // Real case: Get on Board titles often leave the level out.
   it('drops a senior posting even when its title does not say so', () => {
     expect(passesPrefilter({ ...posting, seniority: 'senior' })).toBe(false);
   });
@@ -125,7 +122,6 @@ describe('passesPrefilter', () => {
     expect(passesPrefilter({ ...posting, locations: ['Chile'] })).toBe(false);
   });
 
-  // Real case: postings added by hand, with a link but no text.
   it.each([null, '', '  \n'])(
     'drops a posting whose description is %j, since Claude would have nothing to read',
     (description) => {

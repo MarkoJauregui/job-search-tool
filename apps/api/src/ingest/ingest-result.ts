@@ -1,17 +1,14 @@
-// One row of the table an ingest command prints. Every source reports the
-// same shape, so `pnpm ingest` can show them all in one table.
+// Every source reports this shape, so `pnpm ingest` can show them in one table.
 export interface IngestResult {
-  // 'ashby' or 'getonboard': the same value as JobPosting.source.
+  // Same value as JobPosting.source.
   source: string;
-  // What was fetched. Ashby: the company whose board it is. Get on Board: the
-  // job category.
+  // Ashby: the company's board. Get on Board: the job category.
   board: string;
   // Postings saved, new or already known.
   jobs: number;
   created: number;
   updated: number;
-  // Jobs the source sent that failed validation and weren't saved. Each one
-  // is logged as a warning with the reason.
+  // Failed validation and weren't saved. Each is logged as a warning.
   skipped: number;
   error?: string;
 }

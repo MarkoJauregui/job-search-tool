@@ -6,9 +6,6 @@ import { ProfileSetupError } from './profile-file.js';
 import { MAX_POSTINGS_PER_RUN, PROMPT_VERSION } from './scoring-config.js';
 import { ScoringService } from './scoring.service.js';
 
-// Scores unscored postings once and exits: `pnpm score`.
-//   pnpm score --dry-run    show what would be scored, no Claude calls
-//   pnpm score --limit 3    score at most 3 (default and max: 30)
 const { values } = parseArgs({
   options: {
     limit: { type: 'string' },
@@ -16,8 +13,8 @@ const { values } = parseArgs({
   },
 });
 const limit = values.limit === undefined ? undefined : Number(values.limit);
-// ScoringService checks this too. Checking here, before anything starts,
-// gives a bad --limit one line instead of a stack trace.
+// ScoringService checks this too; here a bad --limit gets one line, not a
+// stack trace.
 if (
   limit !== undefined &&
   !(Number.isInteger(limit) && limit >= 1 && limit <= MAX_POSTINGS_PER_RUN)
@@ -74,8 +71,6 @@ try {
     if (summary.failed.length > 0) process.exitCode = 1;
   }
 } catch (error) {
-  // A missing or wrong key, or a missing profile, gets one line, not a stack
-  // trace.
   const isSetupProblem =
     error instanceof ClaudeSetupError || error instanceof ProfileSetupError;
   if (!isSetupProblem) throw error;

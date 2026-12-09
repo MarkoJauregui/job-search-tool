@@ -31,8 +31,7 @@ export function mapAshbyJobs(
   );
 }
 
-// Primary first, then the secondary ones, without blanks or repeats (Ashby
-// sometimes lists the same country twice).
+// Deduped: Ashby sometimes lists the same country twice.
 function allLocations(job: AshbyJob): string[] {
   const names = [
     job.location,

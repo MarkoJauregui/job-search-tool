@@ -13,14 +13,12 @@ import {
 } from '../../test/api-stub';
 import Home, { generateMetadata } from './page';
 
-// connection() needs a real request from Next, and throws without one.
+// connection() and refresh() throw outside a real Next request.
 vi.mock('next/server', () => ({ connection: () => Promise.resolve() }));
-// So does refresh(), which the save calls.
 vi.mock('next/cache', () => ({ refresh: vi.fn() }));
 
-// The page is an async Server Component, which Testing Library can't render
-// directly. Calling it like a function and rendering what it returns works,
-// because nothing inside it is async.
+// Testing Library can't render an async Server Component. Calling it and
+// rendering the result works because nothing inside it is async.
 describe('Scored postings page', () => {
   beforeEach(() => {
     vi.stubEnv('API_URL', TEST_API_URL);
@@ -31,7 +29,6 @@ describe('Scored postings page', () => {
     vi.unstubAllGlobals();
   });
 
-  // The page the way Next calls it: with the query string already split up.
   const page = (query: Record<string, string> = {}) =>
     Home({
       params: Promise.resolve({}),
@@ -40,7 +37,6 @@ describe('Scored postings page', () => {
   const renderPage = async (query?: Record<string, string>) =>
     render(await page(query));
 
-  // The ranked list, and each posting in it.
   const RANKED_LIST = { name: 'Scored postings, best score first' };
   const postingRows = () =>
     within(screen.getByRole('list', RANKED_LIST)).getAllByRole('listitem');
@@ -82,7 +78,6 @@ describe('Scored postings page', () => {
 
     const [row] = postingRows();
     within(row).getByText('Globex');
-    // The box comes first, and says what its number is.
     expect(row.textContent).toMatch(/^Score 60/);
     within(row).getByText('Too senior');
     within(row).getByText('Remote (Americas)');
@@ -182,7 +177,7 @@ describe('Scored postings page', () => {
 
     const statusLinks = () =>
       within(screen.getByRole('list', { name: 'Status' })).getAllByRole('link');
-    // Its name ends with a count, so only the start is matched.
+    // The name ends with a count, so only the start is matched.
     const statusLink = (label: string) =>
       within(screen.getByRole('list', { name: 'Status' })).getByRole('link', {
         name: new RegExp(`^${label} `),
@@ -328,10 +323,9 @@ describe('Scored postings page', () => {
     it('says on each status link how many postings it leads to', async () => {
       apiHasThreePostings();
 
-      // Two of the three score 60 or more: one applied, one found.
       await renderPage({ minScore: '60' });
 
-      // "postings" is hidden on screen, and read out by a screen reader.
+      // "postings" is screen-reader-only text.
       expect(statusLinks().map((link) => link.textContent)).toEqual([
         'All 2 postings',
         'Found 1 posting',
@@ -370,8 +364,7 @@ describe('Scored postings page', () => {
 
       fireEvent.change(select, { target: { value: 'applied' } });
       await waitFor(() => expect(select.disabled).toBe(false));
-      // What refresh() makes Next do after a save: render the same address
-      // again, with what the API has now.
+      // Stands in for Next re-rendering the page after refresh().
       apiAnswers([
         apiRow({ posting: fullStack, status: 'found' }),
         apiRow({ posting: backend, status: 'applied' }),

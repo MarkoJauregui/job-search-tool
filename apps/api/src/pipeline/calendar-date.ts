@@ -1,6 +1,5 @@
 // Calendar days as "YYYY-MM-DD" text: a day with no time and no time zone.
 
-// Today's date for someone in `timeZone`.
 export function todayIn(timeZone: string, now: Date = new Date()): string {
   const parts = new Intl.DateTimeFormat('en-US', {
     timeZone,

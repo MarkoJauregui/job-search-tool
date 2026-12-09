@@ -10,7 +10,6 @@ interface Source {
   ingest: () => Promise<IngestResult[]>;
 }
 
-// Runs every job source, one after the other: `pnpm ingest`.
 @Injectable()
 export class IngestService {
   private readonly logger = new Logger(IngestService.name);

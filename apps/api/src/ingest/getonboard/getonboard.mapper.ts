@@ -66,7 +66,6 @@ function workplaceType(attributes: Attributes): string | null {
   return attributes.remote ? 'Remote' : null;
 }
 
-// Where the job can be done from, for the location pre-filter.
 function allLocations(attributes: Attributes): string[] {
   if (attributes.remote) {
     // Countries, then regions like "South America". With neither, the job
@@ -96,7 +95,6 @@ function allLocations(attributes: Attributes): string[] {
   ]);
 }
 
-// One line for display.
 function primaryLocation(
   attributes: Attributes,
   locations: string[],
@@ -110,13 +108,11 @@ function relationNames(relation: Attributes['location_tenants']): string[] {
   return (relation?.data ?? []).map((item) => item.attributes.name);
 }
 
-// Trimmed, without blanks or repeats, in the original order.
 function unique(names: string[]): string[] {
   return [...new Set(names.map((name) => name.trim()).filter(Boolean))];
 }
 
-// The posting as plain text, in the order the site shows it. Plain text, not
-// HTML: fewer tokens for Claude and nothing to sanitize.
+// Plain text, not HTML: fewer tokens for Claude and nothing to sanitize.
 function buildDescription(attributes: Attributes): string | null {
   const parts = [
     seniorityAndSalary(attributes),
@@ -130,10 +126,9 @@ function buildDescription(attributes: Attributes): string | null {
   return parts.length > 0 ? parts.join('\n\n') : null;
 }
 
-// Seniority and salary are separate fields in the API, and titles often leave
-// the level out. They go at the top of the description, where Claude reads
-// them when it scores the posting. The seniority key is also stored in its own
-// column, for the scoring pre-filter. Salary has no column yet.
+// Titles often leave the level out, so seniority and salary go at the top of
+// the description, where Claude reads them when scoring. Salary has no column
+// yet.
 function seniorityAndSalary(attributes: Attributes): string | null {
   const lines: string[] = [];
   const seniority = attributes.seniority?.data?.attributes.name.trim();
@@ -152,7 +147,6 @@ function section(
   html: string | null | undefined,
 ): string | null {
   const text = htmlToText(html ?? '');
-  // A heading with nothing under it says nothing.
   if (!text) return null;
   const heading = htmlToText(headline ?? '');
   return heading ? `${heading}\n${text}` : text;

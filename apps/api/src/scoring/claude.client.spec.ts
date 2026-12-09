@@ -2,8 +2,7 @@ import Anthropic from '@anthropic-ai/sdk';
 import { isSetupError, totalUsage } from './claude.client.js';
 
 describe('isSetupError', () => {
-  // generate() builds the same error class the SDK throws for that status,
-  // so this needs no network.
+  // generate() builds the SDK's own error class, so no network is needed.
   it.each([
     [400, true], // a malformed request, or no credit left
     [401, true],

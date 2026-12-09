@@ -1,7 +1,5 @@
 import type { PipelineStatus, SeniorityFit } from './api-values';
 
-// The words the page shows for the values the API stores. Record<...> makes
-// TypeScript complain here when a value is added to either list.
 export const FIT_LABELS: Record<SeniorityFit, string> = {
   good: 'Good fit',
   stretch: 'Stretch',
@@ -19,8 +17,7 @@ export const STATUS_LABELS: Record<PipelineStatus, string> = {
   rejected: 'Rejected',
 };
 
-// The sites the postings come from. A source added to the API shows up as
-// the API names it until it gets a line here.
+// An unlisted source shows up under the API's own name.
 const SOURCE_LABELS: Record<string, string> = {
   ashby: 'Ashby',
   getonboard: 'Get on Board',
@@ -30,8 +27,7 @@ export function sourceLabel(source: string): string {
   return SOURCE_LABELS[source] ?? source;
 }
 
-// The levels Get on Board gives its jobs. Ashby has no such field, so its
-// postings come with none.
+// Get on Board's levels. Ashby has no such field.
 const SENIORITY_LABELS: Record<string, string> = {
   no_experience: 'No experience',
   junior: 'Junior',
@@ -45,13 +41,11 @@ export function seniorityLabel(seniority: string | null): string {
   return SENIORITY_LABELS[seniority] ?? seniority;
 }
 
-// The app's name, at the end of every tab title.
 export const APP_NAME = 'Job search';
-// The tab title of the not-found page.
 export const NOT_FOUND_TITLE = `Not found · ${APP_NAME}`;
 
-// Where the job is, in one line. Sources differ: Get on Board already writes
-// "Remote (Brazil, Argentina)", Ashby sends "Americas" and "Remote" apart.
+// Get on Board already writes "Remote (Brazil, Argentina)"; Ashby sends
+// "Americas" and "Remote" apart.
 export function placeLabel({
   location,
   workplaceType,
@@ -59,7 +53,6 @@ export function placeLabel({
   location: string | null;
   workplaceType: string | null;
 }): string {
-  // The API stores Remote, Hybrid or OnSite.
   const workplace = workplaceType === 'OnSite' ? 'On-site' : workplaceType;
 
   if (!location) return workplace ?? 'Not listed';

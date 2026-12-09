@@ -8,10 +8,8 @@ import { PrismaService } from '../prisma/prisma.service.js';
 import { PipelineService } from './pipeline.service.js';
 import type { SeedFile } from './seed-file.js';
 
-// The source of a posting added by hand, from a place with no fetcher.
 export const MANUAL_SOURCE = 'manual';
 
-// One row of the table `pnpm seed:pipeline` prints.
 export interface SeedResult {
   company: string;
   title: string;
@@ -29,8 +27,6 @@ interface PostingKey {
 
 type ManualPosting = SeedFile['manual'][number];
 
-// What the seed needs to know about a posting: what to call it in the table,
-// and whether it's already tracked.
 const POSTING_SELECT = {
   id: true,
   company: true,
@@ -60,9 +56,8 @@ function toPostingInput(manual: ManualPosting): PostingInput {
   };
 }
 
-// Marks the applications in a seed file as applied. It only adds what's
-// missing: a posting or an entry that already exists is left exactly as it
-// is, so running it again can't undo anything done since.
+// Only adds what's missing; existing postings and entries are left as they
+// are, so rerunning can't undo anything done since.
 @Injectable()
 export class PipelineSeedService {
   constructor(

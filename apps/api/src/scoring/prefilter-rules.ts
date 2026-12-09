@@ -1,11 +1,7 @@
-// Pre-filter rules, applied before any posting is sent to Claude.
-//
-// Keyword syntax, case-insensitive:
-//   "Full Stack"   matches anywhere in the text
-//   "word:Senior"  matches the whole word only ("Senior", not "Seniority")
-//   2-3 letter keywords like "AI" or "Sr" always match whole words only
+// Keywords are case-insensitive substrings. "word:Senior" matches the whole
+// word only (not "Seniority"); 2-3 letter keywords like "AI" always do.
 
-// Copied from career-ops portals.yml `title_filter`, Nov 10. Data only.
+// Copied from career-ops portals.yml `title_filter`, Nov 10.
 const CAREER_OPS_TITLE_POSITIVE = [
   'Full Stack',
   'React',
@@ -44,15 +40,11 @@ const CAREER_OPS_TITLE_NEGATIVE = [
   'word:Principal',
 ];
 
-// Not in career-ops. Added because the search is for junior / early-mid roles,
-// and these titles say otherwise. Claude still judges seniority for the rest.
+// Not in career-ops: the search is for junior / early-mid roles.
 const SENIORITY_NEGATIVE = ['word:Senior', 'word:Sr', 'word:Lead'];
 
-// Not in career-ops. Get on Board titles are often in Spanish ("Desarrollador/a
-// Frontend") or cut off ("Junior Front-end D"), so these match the role word
-// alone. That lets in some roles outside the stack, like "Golang Back-end
-// Developer". Claude scores those low, and the seniority column has already
-// dropped the senior ones, so the extra cost is small.
+// Not in career-ops. Get on Board titles are often Spanish or cut off, so match
+// the role word alone. The off-stack roles this lets in score low; cost is small.
 const TITLE_POSITIVE_EXTRA = [
   'Frontend',
   'Front-end',
@@ -70,20 +62,16 @@ export const TITLE_NEGATIVE: readonly string[] = [
   ...SENIORITY_NEGATIVE,
 ];
 
-// Levels that are out of range, as stored in JobPosting.seniority. Only Get on
-// Board fills that column so far: no_experience, junior, semi_senior, senior
-// or expert. Its titles often leave the level out, so the title rules above
-// don't catch these. "semi_senior" is mid-level and stays in.
+// Only Get on Board fills JobPosting.seniority (no_experience, junior,
+// semi_senior, senior, expert), and its titles often omit the level.
+// semi_senior is mid-level and stays in.
 export const SENIORITY_NEGATIVE_LEVELS: readonly string[] = [
   'senior',
   'expert',
 ];
 
-// A location matching one of these means remote work from Argentina may be
-// allowed. Based on career-ops `location_filter.allow`, minus its bare
-// "Remote", which also matches "Remote - US". A bare "Remote" is handled in
-// prefilter.ts instead. "South America", "word:AMER" and "Anywhere" are added
-// because Ashby boards use them.
+// From career-ops `location_filter.allow`, minus bare "Remote" (it also matches
+// "Remote - US"; prefilter.ts handles it). The last few are added for Ashby.
 export const REMOTE_REGION_KEYWORDS: readonly string[] = [
   'Argentina',
   'Latin America',

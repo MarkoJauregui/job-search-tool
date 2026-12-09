@@ -7,8 +7,7 @@ import {
   TITLE_POSITIVE,
 } from './prefilter-rules.js';
 
-// Cheap checks that run before a posting is worth paying Claude to score.
-// They only drop what's clearly not a fit. Claude makes the real call.
+// Only drops clear misfits before paying Claude; Claude makes the real call.
 
 export type PrefilterFields = Pick<
   JobPosting,
@@ -19,8 +18,7 @@ export type LocationFields = Pick<JobPosting, 'locations' | 'workplaceType'>;
 type Matcher = (text: string) => boolean;
 
 const WORD_PREFIX = 'word:';
-// Letters (any language), combining marks, digits and underscore. Anything
-// else, like a space, "-", "." or ",", counts as a word boundary.
+// Anything else, like a space, "-", "." or ",", is a word boundary.
 const WORD_CHAR = String.raw`[\p{L}\p{M}\p{N}_]`;
 
 function escapeRegExp(text: string): string {
@@ -59,9 +57,7 @@ export function passesTitleFilter(title: string): boolean {
   return hasPositiveTitle(title) && !hasNegativeTitle(title);
 }
 
-// The level the source itself gives the job. Exact match, not a keyword:
-// "senior" must not catch "semi_senior". No level, or one we've never seen,
-// passes, and Claude judges it.
+// Exact match: "senior" must not catch "semi_senior". Unknown levels pass.
 export function passesSeniorityFilter(seniority: string | null): boolean {
   if (seniority === null) return true;
   return !tooSeniorLevels.has(seniority.trim().toLowerCase());
@@ -71,20 +67,17 @@ export function passesLocationFilter({
   locations,
   workplaceType,
 }: LocationFields): boolean {
-  // In Argentina, on-site and hybrid are fine too.
   if (locations.some(isHome)) return true;
   if (workplaceType === 'OnSite' || workplaceType === 'Hybrid') return false;
   if (locations.some(isRemoteRegion)) return true;
-  // Only a bare "Remote", or no location at all: nothing rules Argentina out,
-  // so let Claude read the description. "Remote" next to named countries
-  // means remote within those countries.
+  // A bare "Remote" or no location doesn't rule Argentina out. "Remote" next to
+  // named countries means within those countries.
   return locations.every(
     (location) => location.trim().toLowerCase() === 'remote',
   );
 }
 
-// A posting added by hand can have a link and no text. Scoring it would pay
-// Claude to read "No description provided."
+// Hand-added postings can have a link and no text: not worth paying Claude for.
 export function hasDescription(description: string | null): boolean {
   return description !== null && description.trim() !== '';
 }

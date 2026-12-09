@@ -9,8 +9,7 @@ const MAX_POSTING_ID = 2_147_483_647;
 
 export const pipelineStatusSchema = z.enum(PIPELINE_STATUSES);
 
-// A calendar day, "2026-11-04". zod checks it's a real one, and that it isn't
-// after today: a typo like 2062 would sort after every real change in the
+// Not after today: a typo like 2062 would sort after every real change in the
 // history.
 export const calendarDateSchema = z.iso.date().refine(
   // "YYYY-MM-DD" text sorts in the same order as the days.
@@ -22,8 +21,7 @@ export const calendarDateSchema = z.iso.date().refine(
   },
 );
 
-// The body of PATCH /pipeline/:postingId. strictObject: an unknown field is
-// an error, so a typo like "note" doesn't get silently ignored.
+// strictObject, so a typo like "note" is an error instead of silently ignored.
 export const updatePipelineSchema = z
   .strictObject({
     status: pipelineStatusSchema.optional(),
@@ -48,14 +46,13 @@ export const updatePipelineSchema = z
 
 export type UpdatePipelineInput = z.infer<typeof updatePipelineSchema>;
 
-// The :postingId part of the URL. It arrives as text.
+// URL params arrive as text.
 export const postingIdSchema = z.coerce
   .number()
   .int()
   .min(1)
   .max(MAX_POSTING_ID);
 
-// The query string of GET /pipeline.
 export const listPipelineQuerySchema = z.strictObject({
   status: pipelineStatusSchema.optional(),
 });

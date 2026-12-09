@@ -6,26 +6,22 @@ import { STATUS_LABELS } from '@/lib/labels';
 import { SCORE_BANDS } from '@/lib/score-bands';
 import type { ScoredPosting } from '@/lib/scored-postings';
 
-// Where each band of the scoring prompt starts: a stretch, a good fit, a
-// strong fit. 40, 60, 80.
 const USUAL_MIN_SCORES: number[] = SCORE_BANDS.map(({ from }) => from)
   .filter((from) => from > 0)
   .toSorted((a, b) => a - b);
 
-// The two filters, as rows of links. A filter is only an address
-// (/?status=applied&minScore=60), so picking one is following a link: no
-// form, no code in the browser, and Back returns to the view before.
+// Plain links, not a form: no code in the browser, and Back returns to the
+// previous view.
 export function PostingFilters({
   filters,
   scoredEnough,
 }: {
   filters: Filters;
-  // The postings that pass the minimum score, whatever their status. Each
-  // status link counts the ones it leads to.
+  // Passing the minimum score, whatever their status.
   scoredEnough: ScoredPosting[];
 }) {
   // A minimum typed into the address bar gets its own link, so the row
-  // always shows which one is in use.
+  // always shows the one in use.
   const minScores = [...USUAL_MIN_SCORES];
   if (filters.minScore && !minScores.includes(filters.minScore)) {
     minScores.push(filters.minScore);
@@ -47,8 +43,7 @@ export function PostingFilters({
             key={status}
             href={filtersHref({ ...filters, status })}
             current={filters.status === status}
-            // The other five are the pipeline, in order. Rejected is a way
-            // out of it, not the next step.
+            // Rejected is a way out of the pipeline, not the next step.
             className={status === 'rejected' ? APART_BEFORE : undefined}
           >
             {STATUS_LABELS[status]}{' '}
@@ -82,8 +77,6 @@ export function PostingFilters({
   );
 }
 
-// A rule between groups of links in a row, on screens wide enough to keep
-// the row on one line.
 const APART_AFTER = 'sm:mr-2 sm:border-r sm:border-line sm:pr-3';
 const APART_BEFORE = 'sm:ml-2 sm:border-l sm:border-line sm:pl-3';
 
@@ -98,7 +91,6 @@ function FilterGroup({
 }) {
   return (
     <div className="flex flex-wrap items-center gap-x-4 gap-y-1.5">
-      {/* Beside its links on a wide screen, above them on a phone. */}
       <span id={id} className="w-full text-[0.8125rem] text-muted sm:w-28">
         {label}
       </span>
@@ -120,7 +112,6 @@ function FilterLink({
   className?: string;
   children: ReactNode;
 }) {
-  // The filter in use gets a celeste pill, like a posting in play.
   const tone = current
     ? 'bg-soft text-ink'
     : 'text-muted hover:text-ink hover:underline hover:decoration-line hover:underline-offset-4';
@@ -128,8 +119,7 @@ function FilterLink({
     <li className={className}>
       <Link
         href={href}
-        // Every one of these is this same page, rendered fresh on each
-        // request. There is nothing to fetch ahead of the click.
+        // Same page, rendered fresh on each request: prefetching gains nothing.
         prefetch={false}
         aria-current={current ? 'true' : undefined}
         className={`block rounded-full px-3 py-1 text-[0.9375rem] font-medium focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink ${tone}`}
@@ -140,8 +130,7 @@ function FilterLink({
   );
 }
 
-// The number of postings a status link leads to. A screen reader also hears
-// the word, so the link is "Found 2 postings", not just "Found 2".
+// Screen readers hear "Found 2 postings", not just "Found 2".
 function Count({ value }: { value: number }) {
   return (
     <span className="font-normal tabular-nums">

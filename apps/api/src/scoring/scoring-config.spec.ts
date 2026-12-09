@@ -12,7 +12,7 @@ import {
   type PostingToScore,
 } from './scoring-prompt.js';
 
-// Any posting works. It's only here to capture the template around the fields.
+// Any posting works; it only captures the template around the fields.
 const examplePosting: PostingToScore = {
   company: 'Acme',
   title: 'Software Engineer',
@@ -21,13 +21,8 @@ const examplePosting: PostingToScore = {
   description: 'Build things.',
 };
 
-// A short hash of everything Claude sees except the profile, plus the settings
-// that change how it answers. The schema is the one the SDK actually sends,
-// descriptions included, so an SDK upgrade that changes what Claude is shown
-// trips this too.
-//
-// profile.md is git-ignored and different on every machine, so a placeholder
-// stands in for it. An edit to the profile doesn't trip this.
+// Uses the schema as the SDK sends it, so an SDK upgrade trips this too.
+// profile.md is git-ignored, so a placeholder stands in for it.
 function scoringFingerprint(): string {
   const inputs = [
     SCORING_MODEL,
@@ -43,10 +38,8 @@ function scoringFingerprint(): string {
 }
 
 describe('PROMPT_VERSION', () => {
-  // A reminder, not a lock. If this fails, something that shapes a score
-  // changed: bump PROMPT_VERSION in scoring-config.ts, then update the
-  // snapshot with `pnpm test -u`. Both values sit side by side, so a new
-  // fingerprint under an old version stands out in the diff.
+  // If this fails, bump PROMPT_VERSION in scoring-config.ts, then run
+  // `pnpm test -u`. A new fingerprint under an old version stands out in diffs.
   it('changes whenever what Claude sees changes', () => {
     expect({
       PROMPT_VERSION,

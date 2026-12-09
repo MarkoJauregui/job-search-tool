@@ -12,7 +12,7 @@ export class HealthController {
 
   constructor(private readonly prisma: PrismaService) {}
 
-  // Runs a real query, so a 200 means the API can actually reach the database.
+  // A real query, so a 200 means the database is reachable.
   @Get()
   async check(): Promise<{ status: string; db: string }> {
     try {

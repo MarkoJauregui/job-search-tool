@@ -1,14 +1,11 @@
 import { PRICE_PER_MILLION_TOKENS } from './scoring-config.js';
 
-// Tokens one Claude call used. The four kinds are billed at different rates.
 export interface TokenUsage {
-  // Input not served from or written to the cache: mostly the posting.
+  // Excludes tokens read from or written to the cache.
   inputTokens: number;
   // Includes thinking, which is billed as output.
   outputTokens: number;
-  // The cached system prompt and profile, read back at a discount.
   cacheReadTokens: number;
-  // The first call writes the cache, at a premium.
   cacheWriteTokens: number;
 }
 

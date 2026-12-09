@@ -9,7 +9,6 @@ export class PrismaService
   implements OnModuleInit, OnModuleDestroy
 {
   constructor(config: ConfigService) {
-    // getOrThrow makes the app refuse to boot if DATABASE_URL is missing.
     const connectionString = config.getOrThrow<string>('DATABASE_URL');
     super({ adapter: new PrismaPg({ connectionString }) });
   }

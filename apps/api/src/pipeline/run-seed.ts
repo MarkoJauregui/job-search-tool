@@ -5,12 +5,8 @@ import { AppModule } from '../app.module.js';
 import { PipelineSeedService } from './pipeline-seed.service.js';
 import { parseSeedFile, type SeedFile } from './seed-file.js';
 
-// Marks the applications in a seed file as applied and exits:
-// `pnpm seed:pipeline`. Safe to run again: it only adds what's missing.
-//   pnpm seed:pipeline --file other.json    read another file
-//
-// The path is relative to apps/api, where pnpm runs this from. The real file
-// is git-ignored: it says where I applied.
+// Paths are relative to apps/api, where pnpm runs this from. The real file is
+// git-ignored: it says where I applied.
 const DEFAULT_FILE = 'seed/applications.json';
 const EXAMPLE_FILE = 'seed/applications.example.json';
 
@@ -47,7 +43,6 @@ const app = await NestFactory.createApplicationContext(AppModule, {
 try {
   const results = await app.get(PipelineSeedService).seed(seedFile);
   console.table(results);
-  // Non-zero exit if a posting couldn't be found, so it's easy to spot.
   if (results.some((result) => result.error)) process.exitCode = 1;
 } finally {
   await app.close();

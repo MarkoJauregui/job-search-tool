@@ -1,11 +1,7 @@
-// The values the API stores for a score's seniority fit and a pipeline status:
-// the same two lists it checks against (score-output.ts and pipeline-status.ts
-// in apps/api). A value added there has to be added here too, or the page
-// refuses the API's answer.
-//
-// This file imports nothing on purpose. The status dropdown runs in the
-// browser, and everything it imports ships there with it. Keeping these lists
-// next to the zod schemas would send all of zod along.
+// Mirrors score-output.ts and pipeline-status.ts in apps/api. A value added
+// there must be added here, or the page refuses the API's answer.
+// Imports nothing on purpose: the status dropdown ships this to the browser,
+// and living next to the zod schemas would ship zod too.
 export const SENIORITY_FITS = [
   'good',
   'stretch',

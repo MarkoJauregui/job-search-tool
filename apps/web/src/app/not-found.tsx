@@ -4,9 +4,7 @@ import { NOT_FOUND_TITLE } from '@/lib/labels';
 
 export const metadata: Metadata = { title: NOT_FOUND_TITLE };
 
-// Shown for an address this app has no page for, and when a page calls
-// notFound(): a posting id that isn't a number, or that no scored posting
-// has. Next answers with a 404 status.
+// Also shown when a page calls notFound(), e.g. for an unknown posting id.
 export default function NotFound() {
   return (
     <main className="mx-auto max-w-6xl px-6 py-12 sm:px-10 sm:py-16">

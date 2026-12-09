@@ -24,9 +24,8 @@ model JobPosting {
   // Remote, Hybrid or OnSite. Ashby sends exactly these. The Get on Board
   // mapper translates its own values into them.
   workplaceType String?        @map("workplace_type")
-  // The level the source gives the job, when it has such a field. Get on
-  // Board: no_experience, junior, semi_senior, senior or expert. Ashby has no
-  // field for it, so it stays empty there.
+  // Get on Board's level key (no_experience ... expert). Ashby has no such
+  // field, so it stays empty there.
   seniority     String?
   url           String
   description   String?
@@ -96,12 +95,10 @@ model PipelineStatusChange {
   id              Int           @id @default(autoincrement())
   pipelineEntryId Int           @map("pipeline_entry_id")
   pipelineEntry   PipelineEntry @relation(fields: [pipelineEntryId], references: [id], onDelete: Cascade)
-  // The status it changed to.
   status          String
   // The day it happened, with no time. It can be earlier than the day it was
   // recorded: an application sent on Nov 4 and logged on Nov 12.
   changedOn       DateTime      @map("changed_on") @db.Date
-  // When this row was written.
   createdAt       DateTime      @default(now()) @map("created_at") @db.Timestamptz(3)
 
   @@index([pipelineEntryId])

@@ -26,14 +26,12 @@ export interface FetchedJobs {
 
 @Injectable()
 export class GetOnBoardClient {
-  // Every published job in a category, e.g. "programming".
   async fetchCategory(category: string): Promise<FetchedJobs> {
     const jobs: GetOnBoardJob[] = [];
     const skipped: string[] = [];
     let received = 0;
 
-    // One page at a time. It's a few requests, so no need to hit the API in
-    // parallel.
+    // Sequential on purpose: it's only a few pages.
     for (let page = 1; ; page++) {
       if (page > MAX_PAGES) {
         throw new Error(

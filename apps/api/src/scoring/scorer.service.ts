@@ -15,14 +15,12 @@ import type { TokenUsage } from './usage.js';
 
 export type { PostingToScore };
 
-// A failed attempt still carries its usage: Claude bills for a reply even
-// when it's one we can't use.
+// Claude bills for a reply even when it's one we can't use.
 export type ScoreAttempt =
   | { ok: true; output: ScoreOutput; model: string; usage: TokenUsage }
   | { ok: false; error: string; usage: TokenUsage };
 
-// Scores one posting. Doesn't touch the database. ScoringService decides
-// what to score and saves the results.
+// No database access: ScoringService picks postings and saves results.
 @Injectable()
 export class ScorerService {
   constructor(
@@ -30,8 +28,7 @@ export class ScorerService {
     private readonly profile: ProfileFile,
   ) {}
 
-  // Network and API errors (timeouts, a bad key) are thrown, not returned.
-  // So is a missing profile, before Claude is called.
+  // Network/API errors and a missing profile are thrown, not returned.
   async score(posting: PostingToScore): Promise<ScoreAttempt> {
     const reply = await this.claude.complete(
       buildSystemPrompt(this.profile.read()),
@@ -39,8 +36,8 @@ export class ScorerService {
     );
     const { usage } = reply;
 
-    // Check why Claude stopped before parsing. A refusal may not match the
-    // schema, and a reply cut off at max_tokens is half a JSON object.
+    // Before parsing: a refusal may not match the schema, and a max_tokens
+    // reply is half a JSON object.
     if (reply.stopReason === 'refusal') {
       return {
         ok: false,

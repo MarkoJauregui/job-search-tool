@@ -1,6 +1,5 @@
 import type { JobPosting } from '../generated/prisma/client.js';
 
-// The posting fields Claude sees.
 export type PostingToScore = Pick<
   JobPosting,
   'company' | 'title' | 'locations' | 'workplaceType' | 'description'
@@ -9,11 +8,8 @@ export type PostingToScore = Pick<
 // Changing anything in this file changes what a score means: bump
 // PROMPT_VERSION in scoring-config.ts.
 
-// `profileText` is the text of profile.md (profile-file.ts reads it). Its HTML
-// comments are notes for whoever edits the file, so Claude doesn't get them.
-//
-// The result is the same for every posting, so it's cached after the first
-// call (claude.client.ts) and later calls pay a fraction for it.
+// profile.md's HTML comments are notes for editors, not Claude. The result is
+// the same for every posting, so claude.client.ts caches it.
 export function buildSystemPrompt(profileText: string): string {
   const profile = profileText.replace(/<!--[\s\S]*?-->/g, '').trim();
   return `You score job postings for one candidate, Marko. His profile is below. For each posting, judge how well it fits what he is looking for and what he can do today, and fill in every field of the response schema.

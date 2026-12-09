@@ -3,8 +3,7 @@ import { z } from 'zod';
 import { callApi, failed, type Problem } from './api';
 import { PIPELINE_STATUSES, SENIORITY_FITS } from './api-values';
 
-// One row of GET /postings/scored. Only the fields the list shows are listed.
-// zod drops the rest.
+// zod drops fields not listed here.
 const scoredPostingSchema = z.object({
   posting: z.object({
     id: z.number(),
@@ -20,20 +19,17 @@ const scoredPostingSchema = z.object({
   status: z.enum(PIPELINE_STATUSES),
 });
 
-// What GET /postings/scored/:id sends: a row, plus what only the posting's
-// own page shows.
 const scoredPostingDetailSchema = scoredPostingSchema.extend({
   posting: scoredPostingSchema.shape.posting.extend({
     source: z.string(),
     seniority: z.string().nullable(),
-    // httpUrl, not string: it becomes a link, so it must be a web address.
+    // It becomes a link, so it must be a web address.
     url: z.httpUrl(),
-    // Plain text. The API strips the HTML when it saves a posting.
+    // Plain text: the API strips the HTML when it saves a posting.
     description: z.string().nullable(),
   }),
   latestScore: scoredPostingSchema.shape.latestScore.extend({
     reasons: z.array(z.string()),
-    // The skills the posting asks for that my profile doesn't have.
     gaps: z.array(z.string()),
   }),
 });
@@ -44,16 +40,13 @@ export type ScoredPostingDetail = z.infer<typeof scoredPostingDetailSchema>;
 export type ScoredPostingsResult =
   { ok: true; postings: ScoredPosting[] } | Problem;
 
-// scored is null when the API has no scored posting with that id. That
-// isn't a problem to report: the page answers "not found".
+// scored is null for an unknown id: the page answers "not found", not a problem.
 export type ScoredPostingResult =
   { ok: true; scored: ScoredPostingDetail | null } | Problem;
 
-// Enough to see what's wrong, without one line per row when every row has
-// the same problem.
+// Avoids one line per row when every row has the same problem.
 const MAX_ISSUES_SHOWN = 3;
 
-// Asks the API for the ranked list.
 export async function loadScoredPostings(): Promise<ScoredPostingsResult> {
   const path = '/postings/scored';
   const call = await callApi(path);
@@ -64,10 +57,8 @@ export async function loadScoredPostings(): Promise<ScoredPostingsResult> {
   return rows.ok ? { ok: true, postings: rows.data } : rows;
 }
 
-// Asks the API for one scored posting, with its description and Claude's
-// reasons. Wrapped in cache() because the page and its tab title both ask
-// for the same posting: inside one page load, the second one gets the first
-// one's answer instead of calling the API again.
+// cache(): the page and its generateMetadata both ask for the same posting,
+// so one page load calls the API once.
 export const loadScoredPosting = cache(
   async (postingId: number): Promise<ScoredPostingResult> => {
     const path = `/postings/scored/${postingId}`;
@@ -84,8 +75,6 @@ export const loadScoredPosting = cache(
 // Postgres INTEGER tops out here, and the API refuses a bigger id.
 const MAX_POSTING_ID = 2_147_483_647;
 
-// Reads a posting id from the address (/postings/408). Anyone can type
-// anything there, so text that isn't a whole number from 1 up is "no id".
 // Digits only: Number() alone would also take "", " 408", "4e2" and "0x198".
 export function parsePostingId(text: string): number | null {
   if (!/^[1-9]\d{0,9}$/.test(text)) return null;
@@ -99,7 +88,6 @@ function errorStatus(response: Response, path: string): Problem {
   );
 }
 
-// Reads the API's answer and checks it's shaped the way the page expects.
 async function readBody<T>(
   response: Response,
   schema: z.ZodType<T>,

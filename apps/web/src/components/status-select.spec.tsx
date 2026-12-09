@@ -12,9 +12,8 @@ import { StatusSelect } from './status-select';
 type SaveResult = { ok: true } | Problem;
 type Save = (postingId: number, status: PipelineStatus) => Promise<SaveResult>;
 
-// Saves the tests left unfinished. React treats every save still running as
-// one group, so a save that never ends would keep the next test's dropdown
-// turned off. Each one gets finished after its test.
+// React groups all running transitions, so a save left pending would keep the
+// next test's dropdown disabled. Finish them after each test.
 const unfinished: (() => void)[] = [];
 
 afterEach(async () => {
@@ -23,7 +22,6 @@ afterEach(async () => {
   });
 });
 
-// A save the test finishes by hand, to look at the dropdown while it saves.
 function slowSave() {
   const { promise, resolve, reject } = Promise.withResolvers<SaveResult>();
   unfinished.push(() => resolve({ ok: true }));
@@ -47,8 +45,7 @@ function renderSelect(save: Save, status: PipelineStatus = 'found') {
     select,
     choose: (next: PipelineStatus) =>
       fireEvent.change(select, { target: { value: next } }),
-    // What the page does after a save: Next sends the list again, and the
-    // dropdown gets the saved status.
+    // Stands in for Next sending the list again after refresh().
     pageRefreshesWith: (saved: PipelineStatus) =>
       view.rerender(dropdown(saved)),
     saveIsOver: () => waitFor(() => expect(select.disabled).toBe(false)),
@@ -163,8 +160,8 @@ describe('StatusSelect', () => {
   });
 
   describe('keyboard focus', () => {
-    // A browser moves the focus to the page itself when the focused control
-    // is turned off. jsdom doesn't, so the tests do it by hand.
+    // Browsers move focus to the body when the focused control is disabled.
+    // jsdom doesn't, so the tests do it by hand.
     function browserDropsFocus() {
       document.body.tabIndex = -1;
       document.body.focus();

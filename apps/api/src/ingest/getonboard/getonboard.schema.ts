@@ -8,10 +8,8 @@ import { describeSkippedJob } from '../skipped-job.js';
 // the request asks for more with expand[]=..., and then there's no name.
 const named = z.object({ attributes: z.object({ name: z.string().min(1) }) });
 const namedList = z.object({ data: z.array(named) }).nullish();
-// The key (no_experience, junior, semi_senior, senior, expert) is what the
-// scoring pre-filter reads. The name is for people, and isn't always
-// translated. A level without a key fails the job, so it gets logged instead
-// of slipping past the filter.
+// The pre-filter reads locale_key (no_experience ... expert); the name isn't
+// always translated. A level without a key fails the job so it gets logged.
 const seniorityLevel = z.object({
   attributes: z.object({
     name: z.string().min(1),
@@ -69,9 +67,8 @@ const getOnBoardJobSchema = z.object({
   links: z.object({ public_url: z.httpUrl() }),
 });
 
-// Strict about the envelope, lenient about each job (checked one by one
-// below). A missing `data` or page count means the API changed, so that should
-// fail loudly. One odd job shouldn't sink the rest of the page.
+// Strict envelope: a missing `data` or page count means the API changed.
+// Lenient per job, so one odd job doesn't sink the rest of the page.
 const jobsPageSchema = z.object({
   data: z.array(z.unknown()),
   meta: z.object({ total_pages: z.number().int().min(0) }),
@@ -81,16 +78,13 @@ export type GetOnBoardJob = z.infer<typeof getOnBoardJobSchema>;
 
 export interface ParsedJobsPage {
   jobs: GetOnBoardJob[];
-  // One line per job that failed validation and was left out, so a skip
-  // never goes unnoticed.
+  // One line per job that failed validation and was left out.
   skipped: string[];
   // How many jobs the page had before validation.
   received: number;
   totalPages: number;
 }
 
-// TypeScript types can't check what an outside API actually sends, so this
-// validates at runtime.
 export function parseJobsPage(body: unknown): ParsedJobsPage {
   const { data, meta } = jobsPageSchema.parse(body);
 

@@ -13,15 +13,14 @@ import {
 } from '../../../../test/api-stub';
 import PostingPage, { generateMetadata } from './page';
 
-// refresh() needs a real Server Action call from Next, and throws without
-// one. The save calls it.
+// refresh() throws outside a real Server Action call.
 vi.mock('next/cache', () => ({ refresh: vi.fn() }));
 
-// What notFound() throws. Next catches it and shows the not-found page.
+// What notFound() throws.
 const NOT_FOUND = { digest: 'NEXT_HTTP_ERROR_FALLBACK;404' };
 
-// The page is an async Server Component. Calling it like a function and
-// rendering what it returns works, because nothing inside it is async.
+// Testing Library can't render an async Server Component. Calling it and
+// rendering the result works because nothing inside it is async.
 describe('Posting page', () => {
   beforeEach(() => {
     vi.stubEnv('API_URL', TEST_API_URL);
@@ -32,8 +31,6 @@ describe('Posting page', () => {
     vi.unstubAllGlobals();
   });
 
-  // The page the way Next calls it: the id from the address, as text, and
-  // the query string already split up.
   const page = (id = '2106', query: Record<string, string> = {}) =>
     PostingPage({
       params: Promise.resolve({ id }),
@@ -42,7 +39,6 @@ describe('Posting page', () => {
   const renderPage = async (id?: string, query?: Record<string, string>) =>
     render(await page(id, query));
 
-  // One fact in the list of facts: the text next to its label.
   const fact = (label: string) =>
     screen.getByText(label, { selector: 'dt' }).nextElementSibling;
   const backLink = () =>
@@ -71,7 +67,6 @@ describe('Posting page', () => {
 
     screen.getByRole('heading', { level: 1, name: 'Full-Stack Developer' });
     screen.getByText('Acme');
-    // The box says what its number is.
     screen.getByText('Score', { selector: '.sr-only' });
     screen.getByText('77');
   });
@@ -138,7 +133,6 @@ describe('Posting page', () => {
 
     await renderPage();
 
-    // The line breaks are kept: the text is shown as written.
     expect(
       screen.getByRole('region', { name: 'Description' }).textContent,
     ).toContain('Stack: React.\n\nRemote, full-time.');

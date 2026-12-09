@@ -44,8 +44,7 @@ describe('setPipelineStatus', () => {
   it('refuses a status that is not in the pipeline, without calling the API', async () => {
     const fetchMock = apiAnswers({});
 
-    // The types forbid this, but a Server Action is a POST endpoint: a
-    // request can carry anything.
+    // The types forbid this, but a Server Action is a POST anyone can send.
     const result = await setPipelineStatus(408, 'hired' as PipelineStatus);
 
     expect(result.ok).toBe(false);

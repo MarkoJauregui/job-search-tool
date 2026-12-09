@@ -11,10 +11,7 @@ import type { Problem } from '@/lib/api';
 import { STATUS_LABELS } from '@/lib/labels';
 import { PIPELINE_STATUSES, type PipelineStatus } from '@/lib/api-values';
 
-// One posting's pipeline status, as a dropdown that saves the moment a
-// status is picked. A Client Component: it runs in the browser, because it
-// reacts to the user. The saving itself is a Server Action, handed in as
-// `saveAction`.
+// saveAction is a Server Action, passed in so tests can stub it.
 export function StatusSelect({
   postingId,
   postingName,
@@ -22,20 +19,17 @@ export function StatusSelect({
   saveAction,
 }: {
   postingId: number;
-  // "Software Engineer at Globex". Screen readers hear it with the dropdown.
   postingName: string;
-  // The saved status, from the server.
   status: PipelineStatus;
   saveAction: (
     postingId: number,
     status: PipelineStatus,
   ) => Promise<{ ok: true } | Problem>;
 }) {
-  // The picked status, shown while it's being saved. When the save ends,
-  // React falls back to `status`: the new one if it was saved (the page was
-  // refreshed), the old one if it wasn't.
+  // When the save ends, React falls back to `status`: the new one if the
+  // page was refreshed, the old one if the save failed.
   const [shown, showWhileSaving] = useOptimistic(status);
-  // isSaving stays true until the save is done and the fresh page is in.
+  // Stays true until the fresh page is in, not just until the save returns.
   const [isSaving, startSaving] = useTransition();
   const [problem, setProblem] = useState<string | null>(null);
 
@@ -43,9 +37,8 @@ export function StatusSelect({
   const hadFocus = useRef(false);
 
   function choose(next: PipelineStatus) {
-    // The dropdown is turned off while saving, so this can't normally
-    // happen. It's here so a second save can never start by accident: two
-    // at once could add the same history row twice.
+    // Disabled while saving anyway; two saves at once could add the same
+    // history row twice.
     if (isSaving) return;
 
     hadFocus.current = document.activeElement === select.current;
@@ -56,7 +49,7 @@ export function StatusSelect({
         const result = await saveAction(postingId, next);
         if (!result.ok) setProblem(result.problem);
       } catch {
-        // The request never got an answer from this app's own server.
+        // This app's own server never answered.
         setProblem(
           'The change wasn\'t saved. Check that "pnpm dev:web" is still running, then try again.',
         );
@@ -64,8 +57,8 @@ export function StatusSelect({
     });
   }
 
-  // A browser takes keyboard focus away from a control that gets turned
-  // off. Hand it back when the save ends, unless it has moved elsewhere.
+  // Browsers drop focus from a control that gets disabled. Hand it back
+  // when the save ends, unless it has moved elsewhere.
   useEffect(() => {
     if (isSaving || !hadFocus.current) return;
     hadFocus.current = false;
@@ -75,9 +68,7 @@ export function StatusSelect({
     if (focusWasDropped) select.current?.focus();
   }, [isSaving]);
 
-  // "Found" is every posting I haven't touched, so it stays quiet, and so
-  // does a rejection. A status that's still in play is filled with celeste,
-  // so the postings I'm working on stand out down the list.
+  // Untouched and rejected postings stay quiet so the ones in play stand out.
   const quiet = shown === 'found' || shown === 'rejected';
   const tone = quiet
     ? 'border-line bg-page text-muted hover:border-muted'
@@ -106,7 +97,6 @@ export function StatusSelect({
             </option>
           ))}
         </select>
-        {/* The arrow that says "this opens". Clicks pass through it. */}
         <svg
           aria-hidden
           viewBox="0 0 12 12"

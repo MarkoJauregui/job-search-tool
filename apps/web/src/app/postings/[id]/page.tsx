@@ -19,38 +19,29 @@ import {
   type ScoredPostingDetail,
 } from '@/lib/scored-postings';
 
-// The tab title names the posting, "Full-Stack Developer at Acme ·
-// Job search", so several postings open in tabs can be told apart.
 export async function generateMetadata({
   params,
 }: PageProps<'/postings/[id]'>): Promise<Metadata> {
-  // The page below answers "not found" in the same two cases. Its title is
-  // set here too: without it, the browser swaps the not-found page's title
-  // for the layout's once the page has loaded.
+  // Without this, the browser swaps the not-found page's title for the
+  // layout's once the page has loaded.
   const notFoundTitle = { title: NOT_FOUND_TITLE };
   const postingId = parsePostingId((await params).id);
   if (postingId === null) return notFoundTitle;
   const result = await loadScoredPosting(postingId);
-  // No API: the layout's title stays.
   if (!result.ok) return {};
   if (!result.scored) return notFoundTitle;
   const { title, company } = result.scored.posting;
   return { title: `${title} at ${company} · ${APP_NAME}` };
 }
 
-// One scored posting: /postings/408. A Server Component, like the list. The
-// [id] folder name makes Next hand the page that part of the address.
 export default async function PostingPage({
   params,
   searchParams,
 }: PageProps<'/postings/[id]'>) {
   const postingId = parsePostingId((await params).id);
-  // notFound() stops the page here and shows not-found.tsx, with a 404.
   if (postingId === null) notFound();
 
-  // The filters of the list this page was opened from, if any. They ride
-  // along in the address (/postings/408?status=applied) only to build the
-  // link back.
+  // The list's filters ride along in the address only to build the link back.
   const backHref = filtersHref(parseFilters(await searchParams));
   const result = await loadScoredPosting(postingId);
 
@@ -65,7 +56,6 @@ export default async function PostingPage({
       </p>
     );
   } else if (!result.scored) {
-    // The API has no scored posting with this id.
     notFound();
   } else {
     content = <Posting scored={result.scored} />;
@@ -84,9 +74,6 @@ function Posting({ scored }: { scored: ScoredPostingDetail }) {
 
   return (
     <article>
-      {/* The same three parts as a row of the list, bigger: the score box,
-          the title, and the status. On a phone the status goes under the
-          title. */}
       <header className="mt-8 grid grid-cols-[4rem_1fr] gap-x-5 gap-y-4 sm:grid-cols-[4rem_1fr_auto] sm:gap-x-7">
         <ScoreBox value={latestScore.score} size="page" />
         <div className="min-w-0">
@@ -144,9 +131,8 @@ function Posting({ scored }: { scored: ScoredPostingDetail }) {
       <section aria-labelledby="description" className="mt-12">
         <SectionHeading id="description">Description</SectionHeading>
         {posting.description ? (
-          // The description is plain text. pre-line keeps its line breaks,
-          // and `anywhere` breaks a long web address instead of letting it
-          // push the page wider than a phone.
+          // `anywhere` breaks a long URL instead of letting it widen the page
+          // past a phone screen.
           <p className="mt-4 max-w-[70ch] leading-relaxed [overflow-wrap:anywhere] whitespace-pre-line">
             {posting.description}
           </p>
@@ -160,7 +146,6 @@ function Posting({ scored }: { scored: ScoredPostingDetail }) {
   );
 }
 
-// One labeled fact about the posting.
 function Fact({ label, children }: { label: string; children: ReactNode }) {
   return (
     <div>
@@ -178,7 +163,6 @@ function SectionHeading({ id, children }: { id: string; children: ReactNode }) {
   );
 }
 
-// Claude's reasons, or the missing skills: a heading and a list under it.
 function Points({
   id,
   heading,

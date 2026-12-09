@@ -26,7 +26,6 @@ const posting: PostingToScore = {
   description: 'Build auth with TypeScript and Postgres.',
 };
 
-// Stands in for the real Claude client and records what it was sent.
 class FakeClaude implements Pick<ClaudeClient, 'complete'> {
   calls: { system: string; user: string }[] = [];
   constructor(private readonly reply: Partial<ClaudeReply>) {}
@@ -52,7 +51,7 @@ const profileText = `<!-- A note for whoever edits the file. -->
 TypeScript and PostgreSQL.
 `;
 
-// Stands in for profile.md, which is git-ignored and may not be on disk.
+// profile.md is git-ignored and may not be on disk.
 class FakeProfile extends ProfileFile {
   missing = false;
 
@@ -92,7 +91,6 @@ describe('ScorerService', () => {
     expect(system).toContain(
       '<candidate_profile>\n# Candidate profile\n\n## Skills he can defend\n\nTypeScript and PostgreSQL.\n</candidate_profile>',
     );
-    // The profile's HTML comment is for humans, not Claude.
     expect(system).not.toContain('<!--');
     expect(system).not.toContain('A note for whoever edits the file.');
     expect(user).toMatch(/^<job_posting>[\s\S]*<\/job_posting>$/);

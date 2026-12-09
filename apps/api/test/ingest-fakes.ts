@@ -9,10 +9,8 @@ import type {
 } from '../src/ingest/getonboard/getonboard.client.js';
 import type { GetOnBoardJob } from '../src/ingest/getonboard/getonboard.schema.js';
 
-// Fakes for the two job sources. They stand in for the network only. Mapping
-// and saving stay real.
-// `implements` makes tsc flag a fake if the real client's method changes.
-// useValue() accepts anything, so nothing else would.
+// Stand in for the network only; mapping and saving stay real. `implements`
+// makes tsc flag a fake if the real client changes, since useValue() won't.
 
 export function ashbyJob(id: string): AshbyJob {
   return {

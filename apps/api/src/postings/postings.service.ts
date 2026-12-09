@@ -14,27 +14,21 @@ import {
 // Hard cap until the list gets real pagination and filters.
 const MAX_POSTINGS = 100;
 
-// One row of the ranked list, as GET /postings/scored returns it. The same
-// field names as a pipeline entry (GET /pipeline), minus notes and history.
+// Same field names as a pipeline entry (GET /pipeline), minus notes and history.
 export interface ScoredPostingView {
   posting: PostingSummary;
   latestScore: LatestScore;
-  // "found" until I act on the posting.
   status: string;
 }
 
-// One scored posting with everything its own page shows, as
-// GET /postings/scored/:id returns it. The same three fields as a row of the
-// ranked list, with more inside `posting` and `latestScore`.
 export interface ScoredPostingDetailView {
   posting: PostingDetail;
   latestScore: LatestScoreDetail;
   status: string;
 }
 
-// What a fetcher hands over: the columns that come from the source. Named one
-// by one (Pick, not Omit), so a column added to JobPosting later doesn't
-// become required in every fetcher.
+// Pick, not Omit, so a column added to JobPosting later doesn't become
+// required in every fetcher.
 export type PostingInput = Pick<
   JobPosting,
   | 'source'
@@ -55,7 +49,7 @@ export interface UpsertResult {
   updated: number;
 }
 
-// The dedupe key, same as the unique index on (source, externalId).
+// Same as the unique index on (source, externalId).
 function postingKey(posting: { source: string; externalId: string }): string {
   return `${posting.source}:${posting.externalId}`;
 }
@@ -71,8 +65,7 @@ export class PostingsService {
     });
   }
 
-  // Every posting that has a score, best first, with where it stands in the
-  // pipeline. No cap: scoring costs money, so this list grows slowly.
+  // No cap: scoring costs money, so this list grows slowly.
   async listScored(): Promise<ScoredPostingView[]> {
     const rows = await this.prisma.jobPosting.findMany({
       where: { scores: { some: {} } },
@@ -96,8 +89,8 @@ export class PostingsService {
       .sort((a, b) => b.latestScore.score - a.latestScore.score);
   }
 
-  // One scored posting, for its own page. A posting with no score is "not
-  // found" here, like in the ranked list: the page is built around the score.
+  // No score means "not found", like in the ranked list: the page is built
+  // around the score.
   async getScored(id: number): Promise<ScoredPostingDetailView> {
     const row = await this.prisma.jobPosting.findUnique({
       where: { id },
@@ -119,10 +112,8 @@ export class PostingsService {
     };
   }
 
-  // Inserts new postings and updates ones we already have, so running a
-  // fetcher twice never creates duplicates.
   async upsertMany(input: PostingInput[]): Promise<UpsertResult> {
-    // If the same posting shows up twice in one batch, keep the last copy.
+    // Same posting twice in one batch: keep the last copy.
     const postings = [
       ...new Map(
         input.map((posting) => [postingKey(posting), posting]),
@@ -149,7 +140,7 @@ export class PostingsService {
             },
           },
           create: posting,
-          // Everything except the dedupe key. createdAt keeps the first-seen date.
+          // Not createdAt, so it keeps the first-seen date.
           update: {
             company: posting.company,
             title: posting.title,

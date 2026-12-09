@@ -18,8 +18,7 @@ export class AshbyIngestService {
     boards: readonly AshbyBoard[] = ASHBY_BOARDS,
   ): Promise<IngestResult[]> {
     const results: IngestResult[] = [];
-    // One board at a time. It's a handful of requests, so no need to hit
-    // Ashby in parallel.
+    // Sequential on purpose: it's only a handful of boards.
     for (const board of boards) {
       results.push(await this.ingestBoard(board));
     }

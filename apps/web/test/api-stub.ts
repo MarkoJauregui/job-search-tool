@@ -1,7 +1,3 @@
-// Test helpers: a row the way GET /postings/scored sends it, one posting the
-// way GET /postings/scored/:id sends it, and a stand-in for the API so no
-// test needs the real one running.
-
 export const TEST_API_URL = 'http://127.0.0.1:3001';
 
 // Typed loosely on purpose: tests also send values the page should refuse.
@@ -36,8 +32,7 @@ export function apiRow(overrides: Partial<ApiRow> = {}): ApiRow {
   };
 }
 
-// A row, plus what only the posting's own page gets: the description, and
-// Claude's reasons and gaps.
+// GET /postings/scored/:id adds the description, reasons and gaps to a row.
 export function apiPosting(overrides: Partial<ApiRow> = {}): ApiRow {
   return apiRow({
     ...overrides,
@@ -53,7 +48,6 @@ export function apiPosting(overrides: Partial<ApiRow> = {}): ApiRow {
   });
 }
 
-// Makes every fetch answer with this body and status.
 export function apiAnswers(body: unknown, status = 200) {
   const fetchMock = vi.fn<typeof fetch>(() =>
     Promise.resolve(Response.json(body, { status })),
@@ -62,7 +56,7 @@ export function apiAnswers(body: unknown, status = 200) {
   return fetchMock;
 }
 
-// Makes every fetch fail the way it does when nothing listens on the port.
+// Fails the way fetch does when nothing listens on the port.
 export function apiIsDown() {
   const fetchMock = vi.fn<typeof fetch>(() =>
     Promise.reject(new TypeError('fetch failed')),

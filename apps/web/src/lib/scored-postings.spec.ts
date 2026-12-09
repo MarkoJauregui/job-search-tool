@@ -236,7 +236,6 @@ describe('loadScoredPosting', () => {
   });
 
   it('refuses an answer without the reasons', async () => {
-    // A row of the list: no description, reasons or gaps.
     apiAnswers(apiRow());
 
     const result = await loadScoredPosting(408);

@@ -1,12 +1,10 @@
 import Link from 'next/link';
 
-// The way back to the ranked list, at the top of every other page.
 export function BackLink({ href }: { href: string }) {
   return (
     <Link
       href={href}
-      // The list is rendered fresh on each request. There is nothing to
-      // fetch ahead of the click.
+      // The list renders fresh on each request, so prefetching gains nothing.
       prefetch={false}
       className="-ml-1 inline-flex items-center gap-1.5 rounded-sm text-[0.9375rem] font-medium text-muted underline-offset-4 hover:text-ink hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink"
     >

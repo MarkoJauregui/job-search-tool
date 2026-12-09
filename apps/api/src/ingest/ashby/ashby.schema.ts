@@ -22,9 +22,8 @@ const ashbyJobSchema = z.object({
   isListed: z.boolean().nullish(),
 });
 
-// Strict about the envelope, lenient about each job (checked one by one
-// below). A missing `jobs` array means the API changed, so that should fail
-// loudly. One odd job shouldn't sink the rest of the board.
+// Strict envelope: a missing `jobs` array means the API changed. Lenient per
+// job, so one odd job doesn't sink the rest of the board.
 const jobBoardSchema = z.object({
   jobs: z.array(z.unknown()),
 });
@@ -33,13 +32,10 @@ export type AshbyJob = z.infer<typeof ashbyJobSchema>;
 
 export interface ParsedJobBoard {
   jobs: AshbyJob[];
-  // One line per job that failed validation and was left out, so a skip
-  // never goes unnoticed.
+  // One line per job that failed validation and was left out.
   skipped: string[];
 }
 
-// TypeScript types can't check what an outside API actually sends, so this
-// validates at runtime.
 export function parseJobBoard(body: unknown): ParsedJobBoard {
   const { jobs: rawJobs } = jobBoardSchema.parse(body);
 
