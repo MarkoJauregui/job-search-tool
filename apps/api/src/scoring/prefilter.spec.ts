@@ -1,4 +1,5 @@
 import {
+  hasExcludedTitle,
   passesLocationFilter,
   passesPrefilter,
   passesSeniorityFilter,
@@ -58,6 +59,25 @@ describe('passesTitleFilter', () => {
     expect(passesTitleFilter(title)).toBe(false);
   });
 
+  // "Semi Senior" is Get on Board's mid-level, not Senior.
+  it.each([
+    'Desarrollador Backend Semi Senior',
+    'Desarrollador Frontend Semi-Senior',
+    'Desarrollador Full Stack Semisenior',
+    'Backend Developer SEMI SENIOR',
+    'Desarrollador/a Frontend semi senior',
+  ])('keeps %s (Semi Senior is mid-level)', (title) => {
+    expect(passesTitleFilter(title)).toBe(true);
+  });
+
+  it.each([
+    'Senior Developer Backend',
+    'Sr. Engineer, Full Stack',
+    'Semi Senior / Senior Backend Developer',
+  ])('still drops %s (Senior outside "Semi Senior")', (title) => {
+    expect(passesTitleFilter(title)).toBe(false);
+  });
+
   it('matches whole words for word: and short keywords', () => {
     expect(passesTitleFilter('Software Engineer, Internal Tools')).toBe(true);
     expect(passesTitleFilter('Software Engineer, Leading Platform')).toBe(true);
@@ -69,15 +89,32 @@ describe('passesTitleFilter', () => {
   });
 });
 
-describe('passesSeniorityFilter', () => {
-  it.each(['senior', 'expert'])(
-    'drops a posting its source labels %s',
-    (level) => {
-      expect(passesSeniorityFilter(level)).toBe(false);
+// Real Get on Board titles with no target role word: the change lets them
+// past the Senior rule, but they still fail the title filter (no new keywords).
+describe('hasExcludedTitle', () => {
+  it.each([
+    'Desarrollador Semi Senior Vue y C# (.NET)',
+    'Desarrollador Semi Senior · Automatizaciones e Integraciones',
+  ])('does not exclude %s', (title) => {
+    expect(hasExcludedTitle(title)).toBe(false);
+    expect(passesTitleFilter(title)).toBe(false);
+  });
+
+  it.each(['Senior .NET Engineer', 'Senior Developer', 'Sr. Engineer'])(
+    'excludes %s',
+    (title) => {
+      expect(hasExcludedTitle(title)).toBe(true);
     },
   );
+});
 
-  it.each(['no_experience', 'junior', 'semi_senior'])(
+describe('passesSeniorityFilter', () => {
+  it('drops a posting its source labels expert', () => {
+    expect(passesSeniorityFilter('expert')).toBe(false);
+  });
+
+  // Claude judges these: seniorityFit and gaps say if it's a stretch.
+  it.each(['no_experience', 'junior', 'semi_senior', 'senior'])(
     'keeps a posting its source labels %s',
     (level) => {
       expect(passesSeniorityFilter(level)).toBe(true);
@@ -94,7 +131,7 @@ describe('passesSeniorityFilter', () => {
   });
 
   it('ignores case and spaces around the level', () => {
-    expect(passesSeniorityFilter(' Senior ')).toBe(false);
+    expect(passesSeniorityFilter(' Expert ')).toBe(false);
   });
 });
 
@@ -111,8 +148,12 @@ describe('passesPrefilter', () => {
     expect(passesPrefilter(posting)).toBe(true);
   });
 
-  it('drops a senior posting even when its title does not say so', () => {
-    expect(passesPrefilter({ ...posting, seniority: 'senior' })).toBe(false);
+  it('keeps a senior-level posting whose title does not say Senior', () => {
+    expect(passesPrefilter({ ...posting, seniority: 'senior' })).toBe(true);
+  });
+
+  it('drops an expert-level posting whose title does not say so', () => {
+    expect(passesPrefilter({ ...posting, seniority: 'expert' })).toBe(false);
   });
 
   it('drops a posting that fails the title or the location check', () => {

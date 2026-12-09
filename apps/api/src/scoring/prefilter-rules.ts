@@ -43,6 +43,10 @@ const CAREER_OPS_TITLE_NEGATIVE = [
 // Not in career-ops: the search is for junior / early-mid roles.
 const SENIORITY_NEGATIVE = ['word:Senior', 'word:Sr', 'word:Lead'];
 
+// "Semi Senior" is Get on Board's mid-level, so it must not trip word:Senior.
+// prefilter.ts cuts it from the title before the negative check.
+export const MID_LEVEL_IN_TITLE = /semi[\s-]*senior/gu;
+
 // Not in career-ops. Get on Board titles are often Spanish or cut off, so match
 // the role word alone. The off-stack roles this lets in score low; cost is small.
 const TITLE_POSITIVE_EXTRA = [
@@ -63,12 +67,9 @@ export const TITLE_NEGATIVE: readonly string[] = [
 ];
 
 // Only Get on Board fills JobPosting.seniority (no_experience, junior,
-// semi_senior, senior, expert), and its titles often omit the level.
-// semi_senior is mid-level and stays in.
-export const SENIORITY_NEGATIVE_LEVELS: readonly string[] = [
-  'senior',
-  'expert',
-];
+// semi_senior, senior, expert), and its titles often omit the level. "senior"
+// goes to Claude, whose seniorityFit and gaps say if it's a stretch.
+export const SENIORITY_NEGATIVE_LEVELS: readonly string[] = ['expert'];
 
 // From career-ops `location_filter.allow`, minus bare "Remote" (it also matches
 // "Remote - US"; prefilter.ts handles it). The last few are added for Ashby.

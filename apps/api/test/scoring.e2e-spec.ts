@@ -123,8 +123,9 @@ describe('ScoringService', () => {
     });
   }
 
-  it('does not pay to score a posting its source labels senior', async () => {
-    await addPosting('Full Stack Developer', { seniority: 'senior' });
+  // "senior" goes to Claude now, "expert" is still dropped (prefilter-rules.ts).
+  it('does not pay to score a posting its source labels expert', async () => {
+    await addPosting('Full Stack Developer', { seniority: 'expert' });
     const midLevel = await addPosting('Full Stack Engineer', {
       seniority: 'semi_senior',
     });

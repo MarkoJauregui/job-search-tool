@@ -1,6 +1,7 @@
 import type { JobPosting } from '../generated/prisma/client.js';
 import {
   HOME_KEYWORDS,
+  MID_LEVEL_IN_TITLE,
   REMOTE_REGION_KEYWORDS,
   SENIORITY_NEGATIVE_LEVELS,
   TITLE_NEGATIVE,
@@ -53,8 +54,14 @@ const isRemoteRegion = matchesAny(REMOTE_REGION_KEYWORDS);
 const isHome = matchesAny(HOME_KEYWORDS);
 const tooSeniorLevels = new Set(SENIORITY_NEGATIVE_LEVELS);
 
+// A negative keyword, like Staff, Intern or Senior. "Semi Senior" is taken out
+// first, since it's mid-level.
+export function hasExcludedTitle(title: string): boolean {
+  return hasNegativeTitle(title.toLowerCase().replace(MID_LEVEL_IN_TITLE, ' '));
+}
+
 export function passesTitleFilter(title: string): boolean {
-  return hasPositiveTitle(title) && !hasNegativeTitle(title);
+  return hasPositiveTitle(title) && !hasExcludedTitle(title);
 }
 
 // Exact match: "senior" must not catch "semi_senior". Unknown levels pass.
