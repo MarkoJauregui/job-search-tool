@@ -10,6 +10,8 @@ export interface IngestResult {
   updated: number;
   // Failed validation and weren't saved. Each is logged as a warning.
   skipped: number;
+  // Saved postings deleted because they expired. Only Himalayas reports it.
+  removed?: number;
   error?: string;
 }
 

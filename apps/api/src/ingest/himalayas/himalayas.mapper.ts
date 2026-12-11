@@ -39,6 +39,9 @@ export function mapHimalayasJobs(
         url: job.applicationLink,
         description: buildDescription(job),
         postedAt: job.pubDate == null ? null : new Date(job.pubDate * 1000),
+        // Kept so a later fetch can remove it once it expires.
+        expiresAt:
+          job.expiryDate == null ? null : new Date(job.expiryDate * 1000),
       };
     });
 }

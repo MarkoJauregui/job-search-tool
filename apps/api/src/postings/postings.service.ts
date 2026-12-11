@@ -42,7 +42,9 @@ export type PostingInput = Pick<
   | 'url'
   | 'description'
   | 'postedAt'
->;
+> &
+  // Only sources that send an expiry date set it.
+  Partial<Pick<JobPosting, 'expiresAt'>>;
 
 export interface UpsertResult {
   created: number;
@@ -151,6 +153,8 @@ export class PostingsService {
             url: posting.url,
             description: posting.description,
             postedAt: posting.postedAt,
+            // Undefined for sources without it, which leaves the column alone.
+            expiresAt: posting.expiresAt,
           },
         }),
       ),
@@ -160,5 +164,15 @@ export class PostingsService {
       (posting) => !existingKeys.has(postingKey(posting)),
     ).length;
     return { created, updated: postings.length - created };
+  }
+
+  // Removes one source's postings whose expiry date has passed, with their
+  // scores. A posting with a pipeline entry stays: that's my application
+  // history, and the schema refuses to delete it anyway.
+  async deleteExpired(source: string, now: Date): Promise<number> {
+    const { count } = await this.prisma.jobPosting.deleteMany({
+      where: { source, expiresAt: { lte: now }, pipelineEntry: { is: null } },
+    });
+    return count;
   }
 }

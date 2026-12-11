@@ -21,6 +21,7 @@ export const STATUS_LABELS: Record<PipelineStatus, string> = {
 const SOURCE_LABELS: Record<string, string> = {
   ashby: 'Ashby',
   getonboard: 'Get on Board',
+  himalayas: 'Himalayas',
 };
 
 export function sourceLabel(source: string): string {

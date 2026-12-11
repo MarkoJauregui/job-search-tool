@@ -45,12 +45,13 @@ describe('sourceLabel', () => {
   it.each([
     ['ashby', 'Ashby'],
     ['getonboard', 'Get on Board'],
+    ['himalayas', 'Himalayas'],
   ])('writes %s the way the site does', (source, label) => {
     expect(sourceLabel(source)).toBe(label);
   });
 
   it('shows a source it has no name for as the API sent it', () => {
-    expect(sourceLabel('himalayas')).toBe('himalayas');
+    expect(sourceLabel('remoteok')).toBe('remoteok');
   });
 });
 

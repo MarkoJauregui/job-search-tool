@@ -30,6 +30,9 @@ model JobPosting {
   url           String
   description   String?
   postedAt      DateTime?      @map("posted_at") @db.Timestamptz(3)
+  // When the source stops listing the job. Only Himalayas sends it, and its
+  // terms ask for expired jobs to be removed.
+  expiresAt     DateTime?      @map("expires_at") @db.Timestamptz(3)
   createdAt     DateTime       @default(now()) @map("created_at") @db.Timestamptz(3)
   scores        JobScore[]
   // Missing until I act on the posting. No entry means "found".

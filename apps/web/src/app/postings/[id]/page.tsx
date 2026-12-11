@@ -95,7 +95,9 @@ function Posting({ scored }: { scored: ScoredPostingDetail }) {
       <dl className="mt-10 grid grid-cols-2 gap-x-8 gap-y-5 border-y border-line py-6 sm:grid-cols-4">
         <Fact label="Location">{placeLabel(posting)}</Fact>
         <Fact label="Seniority">{seniorityLabel(posting.seniority)}</Fact>
-        <Fact label="Source">{sourceLabel(posting.source)}</Fact>
+        <Fact label="Source">
+          <SourceName source={posting.source} url={posting.url} />
+        </Fact>
         <Fact label="Fit">
           <Fit fit={latestScore.seniorityFit} />
         </Fact>
@@ -152,6 +154,23 @@ function Fact({ label, children }: { label: string; children: ReactNode }) {
       <dt className="text-[0.8125rem] text-muted">{label}</dt>
       <dd className="mt-1 font-medium">{children}</dd>
     </div>
+  );
+}
+
+// Himalayas' terms ask for it to be named as the source, with a visible link
+// to the job on Himalayas. Its postings' url is that page.
+function SourceName({ source, url }: { source: string; url: string }) {
+  const name = sourceLabel(source);
+  if (source !== 'himalayas') return name;
+  return (
+    <a
+      href={url}
+      target="_blank"
+      rel="noreferrer"
+      className="underline underline-offset-2 hover:opacity-80 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink"
+    >
+      {name} ↗<span className="sr-only"> (opens in a new tab)</span>
+    </a>
   );
 }
 

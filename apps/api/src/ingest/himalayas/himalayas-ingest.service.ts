@@ -47,6 +47,9 @@ export class HimalayasIngestService {
     // Drops the expired jobs.
     const postings = mapHimalayasJobs([...byGuid.values()], now);
     const { created, updated } = await this.postings.upsertMany(postings);
+    // Their terms: remove jobs once they expire. After the save, so a job
+    // whose expiry date moved later is kept.
+    const removed = await this.postings.deleteExpired(HIMALAYAS_SOURCE, now);
     results.push({
       source: HIMALAYAS_SOURCE,
       board: 'search',
@@ -54,6 +57,7 @@ export class HimalayasIngestService {
       created,
       updated,
       skipped,
+      removed,
     });
     return results;
   }

@@ -52,6 +52,8 @@ describe('mapHimalayasJobs', () => {
           'Build APIs.',
         ].join('\n'),
         postedAt: new Date(1796256882 * 1000),
+        // Kept so a later fetch can remove it once it expires.
+        expiresAt: new Date(1801440881 * 1000),
       },
     ]);
   });
@@ -187,6 +189,10 @@ describe('mapHimalayasJobs', () => {
       expect(mapOne({ description: '<p> </p>' }).description).toBeNull();
       expect(mapOne({ description: null }).description).toBeNull();
     });
+  });
+
+  it('stores a missing expiry date as null', () => {
+    expect(mapOne({ expiryDate: null }).expiresAt).toBeNull();
   });
 
   it('stores a missing publish date as null', () => {

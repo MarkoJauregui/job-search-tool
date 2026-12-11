@@ -92,6 +92,42 @@ describe('Posting page', () => {
     expect(fact('Fit')?.textContent).toBe('Too senior');
   });
 
+  // Himalayas' terms: name them as the source, with a visible link to the
+  // job on Himalayas. The posting's url is that page.
+  it('links the source to the job on Himalayas, in a new tab', async () => {
+    apiAnswers(
+      apiPosting({
+        posting: {
+          source: 'himalayas',
+          url: 'https://himalayas.app/companies/acme/jobs/backend-123?utm_source=api',
+        },
+      }),
+    );
+
+    await renderPage();
+
+    const source = fact('Source');
+    expect(source?.textContent).toMatch(/^Himalayas/);
+    const link = within(source as HTMLElement).getByRole('link', {
+      name: /^Himalayas/,
+    });
+    expect(link.getAttribute('href')).toBe(
+      'https://himalayas.app/companies/acme/jobs/backend-123?utm_source=api',
+    );
+    expect(link.getAttribute('target')).toBe('_blank');
+  });
+
+  it('shows other sources as plain text, not a link', async () => {
+    apiAnswers(apiPosting({ posting: { source: 'ashby' } }));
+
+    await renderPage();
+
+    expect(fact('Source')?.textContent).toBe('Ashby');
+    expect(
+      within(fact('Source') as HTMLElement).queryByRole('link'),
+    ).toBeNull();
+  });
+
   it("lists Claude's reasons and the missing skills", async () => {
     apiAnswers(
       apiPosting({
