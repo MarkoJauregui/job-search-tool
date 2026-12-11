@@ -3,6 +3,8 @@ import { AshbyIngestService } from './ashby/ashby-ingest.service.js';
 import { ASHBY_SOURCE } from './ashby/ashby.mapper.js';
 import { GetOnBoardIngestService } from './getonboard/getonboard-ingest.service.js';
 import { GETONBOARD_SOURCE } from './getonboard/getonboard.mapper.js';
+import { HimalayasIngestService } from './himalayas/himalayas-ingest.service.js';
+import { HIMALAYAS_SOURCE } from './himalayas/himalayas.mapper.js';
 import { failedResult, type IngestResult } from './ingest-result.js';
 
 interface Source {
@@ -16,10 +18,15 @@ export class IngestService {
   // A new source goes in this list, and in the module's providers.
   private readonly sources: Source[];
 
-  constructor(ashby: AshbyIngestService, getOnBoard: GetOnBoardIngestService) {
+  constructor(
+    ashby: AshbyIngestService,
+    getOnBoard: GetOnBoardIngestService,
+    himalayas: HimalayasIngestService,
+  ) {
     this.sources = [
       { name: ASHBY_SOURCE, ingest: () => ashby.ingestAll() },
       { name: GETONBOARD_SOURCE, ingest: () => getOnBoard.ingestAll() },
+      { name: HIMALAYAS_SOURCE, ingest: () => himalayas.ingestAll() },
     ];
   }
 

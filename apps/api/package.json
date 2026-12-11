@@ -14,6 +14,7 @@
     "ingest": "nest start --entryFile ingest/run-all",
     "ingest:ashby": "nest start --entryFile ingest/run-ashby",
     "ingest:getonboard": "nest start --entryFile ingest/run-getonboard",
+    "ingest:himalayas": "nest start --entryFile ingest/run-himalayas",
     "score": "nest start --entryFile scoring/run-score --",
     "seed:pipeline": "nest start --entryFile pipeline/run-seed --",
     "start": "nest start",

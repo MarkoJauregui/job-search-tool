@@ -8,6 +8,11 @@ import type {
   GetOnBoardClient,
 } from '../src/ingest/getonboard/getonboard.client.js';
 import type { GetOnBoardJob } from '../src/ingest/getonboard/getonboard.schema.js';
+import type {
+  FetchedHimalayasJobs,
+  HimalayasClient,
+} from '../src/ingest/himalayas/himalayas.client.js';
+import type { HimalayasJob } from '../src/ingest/himalayas/himalayas.schema.js';
 
 // Stand in for the network only; mapping and saving stay real. `implements`
 // makes tsc flag a fake if the real client changes, since useValue() won't.
@@ -78,5 +83,31 @@ export class FakeGetOnBoardClient implements Pick<
     return Promise.resolve(
       Array.isArray(result) ? { jobs: result, skipped: [] } : result,
     );
+  }
+}
+
+// Open to Argentina, with no expiry date, so the mapper keeps it.
+export function himalayasJob(slug: string): HimalayasJob {
+  return {
+    guid: `https://himalayas.app/companies/acme/jobs/${slug}`,
+    title: `Engineer ${slug}`,
+    companyName: 'Acme',
+    applicationLink: `https://himalayas.app/companies/acme/jobs/${slug}?utm_source=api`,
+    description: '<p>Build things.</p>',
+    locationRestrictions: ['Argentina'],
+    seniority: ['Mid-level'],
+  };
+}
+
+export class FakeHimalayasClient implements Pick<HimalayasClient, 'search'> {
+  queries: Record<string, HimalayasJob[] | Error> = {};
+
+  search(query: string): Promise<FetchedHimalayasJobs> {
+    const result = this.queries[query];
+    if (result === undefined) {
+      return Promise.reject(new Error(`Test didn't set up query "${query}"`));
+    }
+    if (result instanceof Error) return Promise.reject(result);
+    return Promise.resolve({ jobs: result, skipped: [] });
   }
 }

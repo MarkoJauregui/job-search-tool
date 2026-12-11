@@ -5,13 +5,17 @@ import { AshbyIngestService } from '../src/ingest/ashby/ashby-ingest.service.js'
 import { AshbyClient } from '../src/ingest/ashby/ashby.client.js';
 import { GETONBOARD_CATEGORIES } from '../src/ingest/getonboard/getonboard-categories.js';
 import { GetOnBoardClient } from '../src/ingest/getonboard/getonboard.client.js';
+import { HIMALAYAS_QUERIES } from '../src/ingest/himalayas/himalayas-search.js';
+import { HimalayasClient } from '../src/ingest/himalayas/himalayas.client.js';
 import { IngestService } from '../src/ingest/ingest.service.js';
 import { PrismaService } from '../src/prisma/prisma.service.js';
 import {
   ashbyJob,
   FakeAshbyClient,
   FakeGetOnBoardClient,
+  FakeHimalayasClient,
   getOnBoardJob,
+  himalayasJob,
 } from './ingest-fakes.js';
 import { clearPostings } from './test-db.js';
 
@@ -29,9 +33,17 @@ function everyCategory<T>(answer: (category: string) => T): Record<string, T> {
   );
 }
 
+// Every query returns the same job, which is saved once.
+function everyQuery<T>(answer: (query: string) => T): Record<string, T> {
+  return Object.fromEntries(
+    HIMALAYAS_QUERIES.map((query) => [query, answer(query)]),
+  );
+}
+
 describe('IngestService', () => {
   const fakeAshby = new FakeAshbyClient();
   const fakeGetOnBoard = new FakeGetOnBoardClient();
+  const fakeHimalayas = new FakeHimalayasClient();
   let moduleRef: TestingModule;
   let ingest: IngestService;
   let prisma: PrismaService;
@@ -42,6 +54,8 @@ describe('IngestService', () => {
       .useValue(fakeAshby)
       .overrideProvider(GetOnBoardClient)
       .useValue(fakeGetOnBoard)
+      .overrideProvider(HimalayasClient)
+      .useValue(fakeHimalayas)
       .compile();
     // The failing-source tests log errors on purpose. Keep the output clean.
     moduleRef.useLogger(false);
@@ -61,6 +75,7 @@ describe('IngestService', () => {
       getOnBoardJob(`${category}-1`),
       getOnBoardJob(`${category}-2`),
     ]);
+    fakeHimalayas.queries = everyQuery(() => [himalayasJob('shared')]);
   });
 
   function countFrom(source: string): Promise<number> {
@@ -73,12 +88,14 @@ describe('IngestService', () => {
     expect(results.map(({ source, board }) => `${source}/${board}`)).toEqual([
       ...ASHBY_BOARDS.map((board) => `ashby/${board.company}`),
       ...GETONBOARD_CATEGORIES.map((category) => `getonboard/${category}`),
+      'himalayas/search',
     ]);
     expect(results.every((result) => result.error === undefined)).toBe(true);
     expect(await countFrom('ashby')).toBe(ASHBY_BOARDS.length);
     expect(await countFrom('getonboard')).toBe(
       GETONBOARD_CATEGORIES.length * 2,
     );
+    expect(await countFrom('himalayas')).toBe(1);
   });
 
   it('still runs Get on Board when every Ashby board fails', async () => {
@@ -115,6 +132,7 @@ describe('IngestService', () => {
 // the case where a source throws anyway.
 describe('IngestService, when a source throws', () => {
   const fakeGetOnBoard = new FakeGetOnBoardClient();
+  const fakeHimalayas = new FakeHimalayasClient();
   let moduleRef: TestingModule;
   let ingest: IngestService;
   let prisma: PrismaService;
@@ -128,6 +146,8 @@ describe('IngestService, when a source throws', () => {
       .useValue(brokenAshby)
       .overrideProvider(GetOnBoardClient)
       .useValue(fakeGetOnBoard)
+      .overrideProvider(HimalayasClient)
+      .useValue(fakeHimalayas)
       .compile();
     moduleRef.useLogger(false);
     await moduleRef.init();
@@ -147,6 +167,7 @@ describe('IngestService, when a source throws', () => {
     fakeGetOnBoard.categories = everyCategory((category) => [
       getOnBoardJob(`${category}-1`),
     ]);
+    fakeHimalayas.queries = everyQuery(() => [himalayasJob('shared')]);
 
     const results = await ingest.ingestAll();
 
@@ -159,9 +180,12 @@ describe('IngestService, when a source throws', () => {
       skipped: 0,
       error: 'Ashby ingest blew up',
     });
-    expect(results.slice(1).map((result) => result.source)).toEqual(
-      GETONBOARD_CATEGORIES.map(() => 'getonboard'),
+    expect(results.slice(1).map((result) => result.source)).toEqual([
+      ...GETONBOARD_CATEGORIES.map(() => 'getonboard'),
+      'himalayas',
+    ]);
+    expect(await prisma.jobPosting.count()).toBe(
+      GETONBOARD_CATEGORIES.length + 1,
     );
-    expect(await prisma.jobPosting.count()).toBe(GETONBOARD_CATEGORIES.length);
   });
 });

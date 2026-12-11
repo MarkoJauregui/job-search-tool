@@ -4,6 +4,8 @@ import { AshbyIngestService } from './ashby/ashby-ingest.service.js';
 import { AshbyClient } from './ashby/ashby.client.js';
 import { GetOnBoardIngestService } from './getonboard/getonboard-ingest.service.js';
 import { GetOnBoardClient } from './getonboard/getonboard.client.js';
+import { HimalayasIngestService } from './himalayas/himalayas-ingest.service.js';
+import { HimalayasClient } from './himalayas/himalayas.client.js';
 import { IngestService } from './ingest.service.js';
 
 @Module({
@@ -13,6 +15,8 @@ import { IngestService } from './ingest.service.js';
     AshbyIngestService,
     GetOnBoardClient,
     GetOnBoardIngestService,
+    HimalayasClient,
+    HimalayasIngestService,
     IngestService,
   ],
 })

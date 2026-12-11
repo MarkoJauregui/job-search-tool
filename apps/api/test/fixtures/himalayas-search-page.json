@@ -1,0 +1,119 @@
+{
+  "comments": "Search results come 20 to a page. Pass ?page=2, ?page=3 and so on for more; there is no cursor on search. Cursor pagination (nextCursor) is only on /jobs/api, the browse feed. 13/03/2026: The API has been updated to include the companySlug field in the response.",
+  "updatedAt": 1796904186,
+  "offset": 0,
+  "limit": 20,
+  "totalCount": 163,
+  "jobs": [
+    {
+      "title": "Backend Developer (NestJS)",
+      "excerpt": "We are looking for a talented and Backend Developer (NestJS) to join our creative team and contribute to the development",
+      "companyName": "Hivex",
+      "companySlug": "hivex",
+      "companyLogo": "https://cdn-images.himalayas.app/tscbts3inxevaxnd6lj8tvl4xm7v",
+      "employmentType": "Full Time",
+      "minSalary": null,
+      "maxSalary": null,
+      "salaryPeriod": "annual",
+      "seniority": [
+        "Mid-level"
+      ],
+      "currency": null,
+      "locationRestrictions": [],
+      "timezoneRestrictions": [
+        -11,
+        -10,
+        -9.5,
+        -9
+      ],
+      "categories": [
+        "Backend-Engineer",
+        "NestJS-Developer",
+        "NodeJS-Developer"
+      ],
+      "parentCategories": [
+        "Developer"
+      ],
+      "description": "<p>We are looking for a talented and <strong>Backend Developer (NestJS)</strong> to join our creative team.</p><h3>Requirements:</h3><ul>\n<li>1+ years of experience with NestJS</li></ul>",
+      "pubDate": 1795711767,
+      "expiryDate": 1800895767,
+      "applicationLink": "https://himalayas.app/companies/hivex/jobs/backend-developer-nestjs-8881375120?utm_source=api",
+      "guid": "https://himalayas.app/companies/hivex/jobs/backend-developer-nestjs-8881375120"
+    },
+    {
+      "title": "Backend Developer (Argentina)",
+      "excerpt": "Anyone AI is recruiting skilled Backend Developers in Argentina (Python and JavaScript/TypeScript; working knowledge of ",
+      "companyName": "Anyone AI",
+      "companySlug": "anyone-ai",
+      "companyLogo": "https://cdn-images.himalayas.app/fl0ygu2g0zwwth6l6hugr7cf8z4l",
+      "employmentType": "Part Time",
+      "minSalary": 45,
+      "maxSalary": 80,
+      "salaryPeriod": "hourly",
+      "seniority": [
+        "Mid-level"
+      ],
+      "currency": "USD",
+      "locationRestrictions": [
+        "Argentina"
+      ],
+      "timezoneRestrictions": [
+        -3
+      ],
+      "categories": [
+        "Backend-Engineer",
+        "Software-Engineer",
+        "Full-Stack-Developer"
+      ],
+      "parentCategories": [
+        "Developer"
+      ],
+      "description": "<p><a href=\"https://himalayas.app/companies/anyone-ai\">Anyone AI</a> is recruiting skilled Backend Developers in Argentina (Python and JavaScript/TypeScript).</p>",
+      "pubDate": 1796256882,
+      "expiryDate": 1801440881,
+      "applicationLink": "https://himalayas.app/companies/anyone-ai/jobs/backend-developer-argentina-7699588483?utm_source=api",
+      "guid": "https://himalayas.app/companies/anyone-ai/jobs/backend-developer-argentina-7699588483"
+    },
+    {
+      "title": "Backend Developer (Junior / Semi Senior)",
+      "excerpt": "Sobre la posición Una plataforma de aprendizaje de idiomas se encuentra en la búsqueda de un/a Backend Developer (Junior",
+      "companyName": "Selection Book",
+      "companySlug": "selection-book",
+      "companyLogo": "",
+      "employmentType": "Full Time",
+      "minSalary": 1200,
+      "maxSalary": 1200,
+      "salaryPeriod": "monthly",
+      "seniority": [
+        "Entry-level",
+        "Mid-level"
+      ],
+      "currency": "USD",
+      "locationRestrictions": [
+        "Argentina",
+        "Bolivia",
+        "Chile",
+        "Colombia"
+      ],
+      "timezoneRestrictions": [
+        -8,
+        -7,
+        -6,
+        -5
+      ],
+      "categories": [
+        "Backend-Engineer",
+        "NodeJS-Developer",
+        "Typescript-Developer"
+      ],
+      "parentCategories": [
+        "Developer"
+      ],
+      "description": "<h3>Sobre la posición</h3><p>Una plataforma de aprendizaje de idiomas busca un/a <strong>Backend Developer (Junior / Semi Senior)</strong>.</p>",
+      "pubDate": 1795109050,
+      "expiryDate": 1797267640,
+      "applicationLink": "https://himalayas.app/companies/selection-book/jobs/backend-developer-junior-semi-senior?utm_source=api",
+      "guid": "https://himalayas.app/companies/selection-book/jobs/backend-developer-junior-semi-senior"
+    }
+  ]
+}
