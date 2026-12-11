@@ -10,8 +10,8 @@ export const SCORING_EFFORT = 'medium';
 // Room for thinking plus the JSON answer.
 export const MAX_TOKENS = 16_000;
 
-// So a loose filter can't spend much by accident.
-export const MAX_POSTINGS_PER_RUN = 30;
+// So a loose filter can't spend much by accident: about $2 at ~2¢ a posting.
+export const MAX_POSTINGS_PER_RUN = 100;
 
 // claude-opus-5-5 prices, Nov 2026, for the cost estimate only. cacheWrite
 // assumes the 5-minute cache. Off for requests a refusal fallback reroutes.
